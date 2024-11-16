@@ -1,6 +1,0 @@
-@CampusCourse_HostAddress = http://localhost:5222
-
-GET {{CampusCourse_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

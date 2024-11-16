@@ -2,3 +2,6 @@
 .vs/
 *.[Cc]ache
 !?*.[Cc]ache/
+
+.idea
+[Oo]bj/
