@@ -1,4 +1,4 @@
-﻿using CampusCourse.Domain.Models.User;
+﻿using CampusCourse.Domain.Models.BaseModel;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusCourse.Data
@@ -7,7 +7,9 @@ namespace CampusCourse.Data
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
-        public DbSet<User> Users { get; set; }
-
+        public DbSet<UserModel> Users { get; set; }
+        public DbSet<CampusCoursesModel> CampusCourses { get; set; }
+        public DbSet<CampusCourseStudents> CampusCourseStudents { get; set; }
+        public DbSet<CampusCourseTeachers> CampusCourseTeachers { get; set; }
     }
 }
