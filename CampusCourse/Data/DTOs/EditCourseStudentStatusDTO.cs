@@ -5,7 +5,6 @@ namespace CampusCourse.Data.DTOs
 {
     public class EditCourseStudentStatusDTO
     {
-        [Required]
         public StudentStatuses Status { get; set; }
     }
 }
