@@ -1,14 +1,15 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using CampusCourse.Security;
+using System.ComponentModel.DataAnnotations;
 
 namespace CampusCourse.Data.DTOs
 {
     public class UserLoginDTO
-    { 
+    {
+        [Required]
         [EmailAddress]
-        [MinLength(1)]
-        public string Email { get; set; } = null!;
+        public string Email { get; set; }
 
-        [MinLength(1)]
-        public string Password { get; set; } = null!;
+        [PasswordValidation]
+        public string Password { get; set; }
     }
 }

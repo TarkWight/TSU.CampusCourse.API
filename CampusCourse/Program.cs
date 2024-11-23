@@ -1,22 +1,64 @@
+using CampusCourse.Data;
+using CampusCourse.Data.Repositories.Interfaces;
+using CampusCourse.Data.Repositories;
 using CampusCourse.Middleware;
+using CampusCourse.Security.Token;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using CampusCourse.Domain.Interfaces;
+using CampusCourse.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+//#### Add services to the container.
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IAccountService, AccountService>();
 
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddHttpContextAccessor();
+//#
+
+//#### JWT
+var tokenConfigurations = new TokenConfigurations();
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidIssuer = TokenConfigurations.Issuer,
+        ValidateAudience = true,
+        ValidAudience = TokenConfigurations.Audience,
+        ValidateLifetime = true,
+        IssuerSigningKey = TokenConfigurations.GetSymmetricSecurityKey(),
+        ValidateIssuerSigningKey = true,
+    };
+});
+//#
+
+//#### Swagger
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+//#
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+//#### Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+//#
 
 app.UseMiddleware<ExceptionMiddleware>();
 

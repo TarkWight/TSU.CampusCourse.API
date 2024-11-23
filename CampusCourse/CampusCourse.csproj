@@ -26,9 +26,7 @@
 		<PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="6.7.3" />
 	</ItemGroup>
   <ItemGroup>
-    <Folder Include="Controllers\" />
     <Folder Include="Presenters\" />
-    <Folder Include="Security\" />
   </ItemGroup>
 
 </Project>
