@@ -1,11 +1,11 @@
-﻿using CampusCourse.Domain.Models.User;
+﻿using CampusCourse.Domain.Models.BaseModel;
 using System.Security.Claims;
 
-namespace CampusCourse.Security
+namespace CampusCourse.Security.Token
 {
     public interface ITokenService
     {
-        string GenerateToken(User user);
+        string GenerateToken(UserModel user);
         ClaimsPrincipal? ValidateToken(string token);
     }
 
