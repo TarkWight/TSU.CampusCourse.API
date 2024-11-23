@@ -5,6 +5,6 @@ namespace CampusCourse.Data.DTOs
     public class EditCampusGroupDTO
     {
         [MinLength(1)]
-        public string Name { get; set; } = null!;
+        public string Name { get; set; }
     }
 }

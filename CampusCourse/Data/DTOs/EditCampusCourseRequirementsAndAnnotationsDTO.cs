@@ -5,9 +5,9 @@ namespace CampusCourse.Data.DTOs
     public class EditCampusCourseRequirementsAndAnnotationsDTO
     {
         [MinLength(1)]
-        public string Requirements { get; set; } = null!;
+        public string Requirements { get; set; }
 
         [MinLength(1)]
-        public string Annotations { get; set; } = null!;
+        public string Annotations { get; set; }
     }
 }

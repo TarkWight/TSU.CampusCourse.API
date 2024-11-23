@@ -5,7 +5,7 @@ namespace CampusCourse.Data.DTOs
     public class AddCampusCourseNotificationDTO
     {
         [MinLength(1)]
-        public string Text { get; set; } = null!;
+        public string Text { get; set; }
 
         public bool IsImportant { get; set; }
     }
