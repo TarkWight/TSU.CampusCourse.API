@@ -5,7 +5,7 @@ namespace CampusCourse.Security
 {
     public class PasswordValidationAttribute : ValidationAttribute
     {
-        private const int MinLength = 8;
+        private const int MinLength = 6;
 
         protected override ValidationResult IsValid(object? value, ValidationContext validationContext)
         {
