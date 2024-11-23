@@ -4,8 +4,7 @@ namespace CampusCourse.Domain.Models
 {
     public class TokenResponse
     {
-        [Required]
         [MinLength(1)]
-        public required string Token { get; set; }
+        public string Token { get; set; }
     }
 }

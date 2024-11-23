@@ -1,14 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using CampusCourse.Data.Repositories.Interfaces;
+using CampusCourse.Domain.Models.User;
+using Microsoft.EntityFrameworkCore;
 
 namespace CampusCourse.Data.Repositories
 {
-    public interface IAccountRepository
-    {
-        Task<User?> GetUserByCredentialsAsync(string username, string password);
-        Task<User?> GetUserByIdAsync(Guid userId);
-        Task AddUserAsync(User user);
-        Task UpdateUserAsync(User user);
-    }
+    
 
     public class AccountRepository : IAccountRepository
     {
@@ -19,27 +15,24 @@ namespace CampusCourse.Data.Repositories
             _context = context;
         }
 
-        public async Task<User?> GetUserByCredentialsAsync(string username, string password)
+        public Task AddUserAsync(User user)
         {
-            return await _context.Users
-                .FirstOrDefaultAsync(u => u.Username == username && u.PasswordHash == password);
+            throw new NotImplementedException();
         }
 
-        public async Task<User?> GetUserByIdAsync(Guid userId)
+        public Task<User?> GetUserByCredentialsAsync(string username, string password)
         {
-            return await _context.Users.FindAsync(userId);
+            throw new NotImplementedException();
         }
 
-        public async Task AddUserAsync(User user)
+        public Task<User?> GetUserByIdAsync(Guid userId)
         {
-            await _context.Users.AddAsync(user);
-            await _context.SaveChangesAsync();
+            throw new NotImplementedException();
         }
 
-        public async Task UpdateUserAsync(User user)
+        public Task UpdateUserAsync(User user)
         {
-            _context.Users.Update(user);
-            await _context.SaveChangesAsync();
+            throw new NotImplementedException();
         }
     }
 }
