@@ -6,7 +6,7 @@ namespace CampusCourse.Data.DTOs
     public class CreateCampusCourseDTO
     {
         [MinLength(1)]
-        public string Name { get; set; } = null!;
+        public string Name { get; set; }
 
         [Range(2000, 2029)]
         public int StartYear { get; set; }
@@ -17,10 +17,10 @@ namespace CampusCourse.Data.DTOs
         public Semesters Semester { get; set; }
 
         [MinLength(1)]
-        public string Requirements { get; set; } = null!;
+        public string Requirements { get; set; }
 
         [MinLength(1)]
-        public string Annotations { get; set; } = null!;
+        public string Annotations { get; set; }
 
         public Guid MainTeacherId { get; set; }
     }

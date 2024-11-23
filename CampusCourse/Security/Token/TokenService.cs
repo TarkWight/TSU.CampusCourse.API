@@ -1,13 +1,13 @@
-﻿using CampusCourse.Domain.Models.User;
+﻿using CampusCourse.Domain.Models.BaseModel;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
-namespace CampusCourse.Security
+namespace CampusCourse.Security.Token
 {
     public class TokenService : ITokenService
     {
-        public string GenerateToken(User user)
+        public string GenerateToken(UserModel user)
         {
             var claims = new List<Claim>
         {

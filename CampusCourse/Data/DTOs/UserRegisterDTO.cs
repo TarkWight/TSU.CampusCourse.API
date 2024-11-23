@@ -1,24 +1,23 @@
-﻿using System.ComponentModel.DataAnnotations;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+﻿using CampusCourse.Security;
+using System.ComponentModel.DataAnnotations;
 
 namespace CampusCourse.Data.DTOs
 {
     public class UserRegisterDTO
     {
         [MinLength(1)]
-        public string FullName { get; set; } = null!;
+        public string FullName { get; set; }
 
-        [DataType(DataType.Date)]
         public DateTime BirthDate { get; set; }
 
+        [Required]
         [EmailAddress]
-        [MinLength(1)]
-        public string Email { get; set; } = null!;
+        public string Email { get; set; }
 
-        [StringLength(32, MinimumLength = 6)]
-        public string Password { get; set; } = null!;
+        [PasswordValidation]
+        public string Password { get; set; }
 
-        [StringLength(32, MinimumLength = 6)]
-        public string ConfirmPassword { get; set; } = null!;
+        [PasswordValidation]
+        public string ConfirmPassword { get; set; }
     }
 }

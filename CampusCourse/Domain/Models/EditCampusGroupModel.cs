@@ -7,6 +7,6 @@ namespace CampusCourse.Domain.Models
         public Guid Id { get; set; }
 
         [MinLength(1)]
-        public string Name { get; set; } = null!;
+        public string Name { get; set; }
     }
 }

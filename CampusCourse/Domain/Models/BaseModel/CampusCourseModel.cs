@@ -1,0 +1,30 @@
+﻿using CampusCourse.Data.Enums;
+using System.ComponentModel.DataAnnotations;
+
+namespace CampusCourse.Domain.Models.BaseModel
+{
+    public class CampusCoursesModel
+    {
+        [Key]
+        public Guid Id { get; set; }
+
+        public string Name { get; set; }
+
+        public int StartYear { get; set; }
+
+        public int MaximumStudentsCount { get; set; }
+
+        public Semesters Semester { get; set; }
+
+        public string Requirements { get; set; }
+
+        public string Annotations { get; set; }
+
+        public Guid MainTeacherId { get; set; }
+
+        public List<CampusCourseStudents> CampusCourseStudents { get; set; }
+
+        public List<CampusCourseTeachers> CampusCourseTeachers { get; set; }
+
+    }
+}
