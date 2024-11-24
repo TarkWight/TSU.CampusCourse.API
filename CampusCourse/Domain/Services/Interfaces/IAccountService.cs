@@ -1,7 +1,7 @@
 ﻿using CampusCourse.Data.DTOs;
 using CampusCourse.Domain.Models;
 
-namespace CampusCourse.Domain.Interfaces
+namespace CampusCourse.Domain.Services.Interfaces
 {
     public interface IAccountService
     {

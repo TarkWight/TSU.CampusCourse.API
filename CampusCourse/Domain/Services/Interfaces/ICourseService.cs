@@ -1,6 +1,6 @@
 ﻿using CampusCourse.Data.DTOs;
 
-namespace CampusCourse.Domain.Interfaces
+namespace CampusCourse.Domain.Services.Interfaces
 {
     public interface ICourseService
     {

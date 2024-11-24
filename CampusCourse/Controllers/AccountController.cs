@@ -1,6 +1,6 @@
 ﻿using CampusCourse.Data;
 using CampusCourse.Data.DTOs;
-using CampusCourse.Domain.Interfaces;
+using CampusCourse.Domain.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

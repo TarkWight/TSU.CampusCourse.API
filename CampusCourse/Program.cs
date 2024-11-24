@@ -6,8 +6,8 @@ using CampusCourse.Security.Token;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using CampusCourse.Domain.Interfaces;
 using CampusCourse.Services;
+using CampusCourse.Domain.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
