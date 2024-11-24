@@ -1,0 +1,14 @@
+﻿using CampusCourse.Data.Enums;
+
+namespace CampusCourse.Data.DTOs
+{
+    public class StudentDTO
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; }
+        public string Email { get; set; }
+        public StudentStatuses Status { get; set; }
+        public MarkType MidtermResult { get; set; }
+        public StudentMarks FinalResult { get; set; }
+    }
+}
