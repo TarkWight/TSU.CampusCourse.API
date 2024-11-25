@@ -99,6 +99,36 @@ namespace CampusCourse.Data.Migrations
                     b.ToTable("CampusCourses");
                 });
 
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMark", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CampusCourseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("FinalResult")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MidtermResult")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampusCourseId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("StudentCourseMarks");
+                });
+
             modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.UserModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -166,11 +196,32 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("Teacher");
                 });
 
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMark", b =>
+                {
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", "CampusCourse")
+                        .WithMany("StudentCourseMarks")
+                        .HasForeignKey("CampusCourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourseStudents", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CampusCourse");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", b =>
                 {
                     b.Navigation("CampusCourseStudents");
 
                     b.Navigation("CampusCourseTeachers");
+
+                    b.Navigation("StudentCourseMarks");
                 });
 #pragma warning restore 612, 618
         }

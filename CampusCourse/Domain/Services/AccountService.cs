@@ -51,8 +51,8 @@ namespace CampusCourse.Services
             if (!HashingHelper.VerifyPassword(dto.Password, user.Password))
                 throw new UnauthorizedException("Invalid email or password.");
 
-            //var token = _tokenService.GenerateToken(user);
-            return new TokenResponse { Token = "token" };
+            var token = _tokenService.GenerateToken(user);
+            return new TokenResponse { Token = token };
         }
 
         public Task<bool> LogoutAsync()

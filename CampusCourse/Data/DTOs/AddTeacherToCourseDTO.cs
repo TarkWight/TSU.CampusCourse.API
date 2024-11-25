@@ -4,6 +4,6 @@ namespace CampusCourse.Data.DTOs
 {
     public class AddTeacherToCourseDTO
     {
-        public Guid UserId { get; set; }
+        public Guid TeacherId { get; set; }
     }
 }

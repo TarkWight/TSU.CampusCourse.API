@@ -1,85 +1,126 @@
-﻿using CampusCourse.Data.DTOs;
+﻿using CampusCourse.Data;
+using CampusCourse.Data.DTOs;
 using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Middleware.Exception;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace CampusCourse.Domain.Services
 {
     public class CourseService : ICourseService
     {
-        private readonly ICourseRepository _courseRepository;
-
-        public CourseService(ICourseRepository courseRepository)
+        private readonly ApplicationDbContext _dbContext;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public CourseService(ApplicationDbContext dbContext, IHttpContextAccessor httpContextAccessor)
         {
-            _courseRepository = courseRepository;
+            _dbContext = dbContext;
+            _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<CourseDetailDTO> GetCourseDetailsAsync(Guid courseId)
+        public Task<CourseFullDetailDTO> AddTeacherToCourseAsync(Guid courseId, AddTeacherToCourseDTO dto)
         {
-            var course = await _courseRepository.GetCourseDetailsAsync(courseId);
+            throw new NotImplementedException();
+        }
+
+        public async Task<CourseFullDetailDTO> GetCourseDetailsAsync(Guid courseId)
+        {
+            var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirst("user_id");
+            if (userIdClaim == null)
+                throw new UnauthorizedException("User ID not found in token.");
+         
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.CampusCourseTeachers) 
+                    .ThenInclude(t => t.Teacher)      
+                .Include(c => c.StudentCourseMarks)   
+                    .ThenInclude(sc => sc.Student)    
+                .FirstOrDefaultAsync(c => c.Id == courseId); 
+
             if (course == null)
-                throw new KeyNotFoundException($"Course with ID {courseId} not found.");
+                throw new NotFoundException($"Course with ID {courseId} not found.");
 
-            return course;
+            return new CourseFullDetailDTO
+            {
+                Id = course.Id,
+                Name = course.Name,
+                StartYear = course.StartYear,
+                Semester = course.Semester,
+                MaximumStudentsCount = course.MaximumStudentsCount,
+                Annotations = course.Annotations,
+                Requirements = course.Requirements,
+                Teachers = course.CampusCourseTeachers.Select(t => new TeacherInfoDTO
+                {
+                    Id = t.Teacher.Id,
+                    Name = t.Teacher.FullName,
+                    Email = t.Teacher.Email
+                }).ToList(),
+                Students = course.StudentCourseMarks.Select(sc => new StudentInfoDTO
+                {
+                    Id = sc.Student.Student.Id,
+                    Name = sc.Student.Student.FullName,
+                    Email = sc.Student.Student.Email,
+                    Status = sc.Status,
+                    MidtermResult = sc.MidtermResult, 
+                    FinalResult = sc.FinalResult 
+                }).ToList()
+            };
         }
 
-        public async Task SignUpForCourseAsync(Guid courseId)
+
+        Task<GroupCoursesDTO> ICourseService.CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
         {
-            await _courseRepository.SignUpForCourseAsync(courseId);
+            throw new NotImplementedException();
         }
 
-        public async Task EditCourseStatusAsync(Guid courseId, EditCourseStatusDTO dto)
+        Task ICourseService.CreateNotificationAsync(Guid courseId, NotificationDTO dto)
         {
-            await _courseRepository.EditCourseStatusAsync(courseId, dto);
+            throw new NotImplementedException();
         }
 
-        public async Task EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
+        Task ICourseService.DeleteCampusCourseAsync(Guid courseId)
         {
-            await _courseRepository.EditStudentStatusAsync(courseId, studentId, dto);
+            throw new NotImplementedException();
         }
 
-        public async Task CreateNotificationAsync(Guid courseId, NotificationDTO dto)
+        Task<CourseFullDetailDTO> ICourseService.EditCampusCourseAsync(Guid courseId, EditCampusCourseDTO dto)
         {
-            await _courseRepository.CreateNotificationAsync(courseId, dto);
+            throw new NotImplementedException();
         }
 
-        public async Task<CourseDetailDTO> EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
+        Task ICourseService.EditCourseStatusAsync(Guid courseId, EditCourseStatusDTO dto)
         {
-            return await _courseRepository.EditStudentMarkAsync(courseId, studentId, dto);
+            throw new NotImplementedException();
         }
 
-        public async Task<GroupCoursesDTO> CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
+        Task<CourseFullDetailDTO> ICourseService.EditRequirementsAndAnnotationsAsync(Guid courseId, EditCampusCourseRequirementsAndAnnotationsDTO dto)
         {
-            return await _courseRepository.CreateCourseForGroupAsync(groupId, dto);
+            throw new NotImplementedException();
         }
 
-        public async Task<CourseFullDetailDTO> EditRequirementsAndAnnotationsAsync(Guid courseId, EditCampusCourseRequirementsAndAnnotationsDTO dto)
+        Task<CourseDetailDTO> ICourseService.EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
         {
-            return await _courseRepository.EditRequirementsAndAnnotationsAsync(courseId, dto);
+            throw new NotImplementedException();
         }
 
-        public async Task<CourseFullDetailDTO> EditCampusCourseAsync(Guid courseId, EditCampusCourseDTO dto)
+        Task ICourseService.EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
         {
-            return await _courseRepository.EditCampusCourseAsync(courseId, dto);
+            throw new NotImplementedException();
         }
 
-        public async Task DeleteCampusCourseAsync(Guid courseId)
+
+        Task<GroupCoursesDTO> ICourseService.GetTeachingCoursesAsync()
         {
-            await _courseRepository.DeleteCampusCourseAsync(courseId);
+            throw new NotImplementedException();
         }
 
-        public async Task<CourseFullDetailDTO> AddTeacherToCourseAsync(Guid courseId, AddTeacherToCourseDTO dto)
+        Task<GroupCoursesDTO> ICourseService.GetUserCoursesAsync()
         {
-            return await _courseRepository.AddTeacherToCourseAsync(courseId, dto);
+            throw new NotImplementedException();
         }
 
-        public async Task<GroupCoursesDTO> GetUserCoursesAsync()
+        Task ICourseService.SignUpForCourseAsync(Guid courseId)
         {
-            return await _courseRepository.GetUserCoursesAsync();
-        }
-
-        public async Task<GroupCoursesDTO> GetTeachingCoursesAsync()
-        {
-            return await _courseRepository.GetTeachingCoursesAsync();
+            throw new NotImplementedException();
         }
     }
 }

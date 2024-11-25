@@ -26,5 +26,8 @@ namespace CampusCourse.Domain.Models.BaseModel
 
         public List<CampusCourseTeachers> CampusCourseTeachers { get; set; }
 
+        public List<StudentCourseMark> StudentCourseMarks { get; set; }
+
+
     }
 }

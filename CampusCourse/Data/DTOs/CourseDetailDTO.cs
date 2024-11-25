@@ -5,7 +5,7 @@ namespace CampusCourse.Data.DTOs
 {
     public class CourseDetailDTO
     {
-        public Guid id { get; set; }
+        public Guid Id { get; set; }
         public string Name { get; set; }
         public int StartYear { get; set; }
         public int MaximumStudentsCount { get; set; }
@@ -15,6 +15,6 @@ namespace CampusCourse.Data.DTOs
         public string Annotations { get; set; }
         public CourseStatuses CourseStatus { get; set; }
         public Semesters Semester { get; set; }
-        public List<StudentDTO>? Students { get; set; }
+        public List<StudentInfoDTO>? Students { get; set; }
     }
 }

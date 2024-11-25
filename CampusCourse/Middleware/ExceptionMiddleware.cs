@@ -40,12 +40,23 @@ namespace CampusCourse.Middleware
                 _logger.LogError(e.Message);
                 await HandleExceptionAsync(context, StatusCodes.Status404NotFound, e.Message);
             }
+            catch (ConflictException e)
+            {
+                _logger.LogError(e.Message);
+                await HandleExceptionAsync(context, StatusCodes.Status409Conflict, e.Message);
+            }
+            catch (UnsupportedMediaTypeException e)
+            {
+                _logger.LogError(e.Message);
+                await HandleExceptionAsync(context, StatusCodes.Status415UnsupportedMediaType, e.Message);
+            }
             catch (System.Exception e)
             {
                 _logger.LogError(e.Message);
                 await HandleExceptionAsync(context, StatusCodes.Status500InternalServerError, e.Message);
             }
         }
+
 
         private static Task HandleExceptionAsync(HttpContext context, int statusCode, string message)
         {

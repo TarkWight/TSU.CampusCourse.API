@@ -4,7 +4,7 @@ namespace CampusCourse.Domain.Services.Interfaces
 {
     public interface ICourseService
     {
-        Task<CourseDetailDTO> GetCourseDetailsAsync(Guid courseId);
+        Task<CourseFullDetailDTO> GetCourseDetailsAsync(Guid courseId);
         Task SignUpForCourseAsync(Guid courseId);
         Task EditCourseStatusAsync(Guid courseId, EditCourseStatusDTO dto);
         Task EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto);

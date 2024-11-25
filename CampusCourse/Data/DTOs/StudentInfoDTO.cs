@@ -2,7 +2,7 @@
 
 namespace CampusCourse.Data.DTOs
 {
-    public class StudentDTO
+    public class StudentInfoDTO
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
