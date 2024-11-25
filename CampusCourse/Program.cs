@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using CampusCourse.Services;
 using CampusCourse.Domain.Services.Interfaces;
 using CampusCourse.Domain.Services;
+using CampusCourse.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +21,10 @@ builder.Services.AddScoped<ICourseService, CourseService>();
 
 
 builder.Services.AddScoped<ITokenService, TokenService>();
+
+
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<UserContextHelper>();
 //#
 
 //#### JWT
