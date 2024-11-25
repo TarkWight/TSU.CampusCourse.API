@@ -8,7 +8,7 @@ namespace CampusCourse.Domain.Services.Interfaces
         Task SignUpForCourseAsync(Guid courseId);
         Task EditCourseStatusAsync(Guid courseId, EditCourseStatusDTO dto);
         Task EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto);
-        Task CreateNotificationAsync(Guid courseId, NotificationDTO dto);
+        Task <CourseFullDetailDTO> CreateNotificationAsync(Guid courseId, NotificationDTO dto);
         Task<CourseDetailDTO> EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto);
         Task<GroupCoursesDTO> CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto);
         Task<CourseFullDetailDTO> EditRequirementsAndAnnotationsAsync(Guid courseId, EditCampusCourseRequirementsAndAnnotationsDTO dto);

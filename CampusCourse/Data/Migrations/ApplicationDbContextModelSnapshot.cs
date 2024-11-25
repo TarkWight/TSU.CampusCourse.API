@@ -99,6 +99,32 @@ namespace CampusCourse.Data.Migrations
                     b.ToTable("CampusCourses");
                 });
 
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.Notifications", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CampusCourseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CampusCoursesModelId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsImportant")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampusCoursesModelId");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMark", b =>
                 {
                     b.Property<Guid>("Id")
@@ -196,6 +222,13 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("Teacher");
                 });
 
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.Notifications", b =>
+                {
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", null)
+                        .WithMany("Notifications")
+                        .HasForeignKey("CampusCoursesModelId");
+                });
+
             modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMark", b =>
                 {
                     b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", "CampusCourse")
@@ -220,6 +253,8 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("CampusCourseStudents");
 
                     b.Navigation("CampusCourseTeachers");
+
+                    b.Navigation("Notifications");
 
                     b.Navigation("StudentCourseMarks");
                 });

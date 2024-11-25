@@ -88,14 +88,15 @@ namespace CampusCourse.Domain.Services
             var currentUserId = _userContextHelper.GetCurrentUserId();
 
             var course = await _dbContext.CampusCourses
-                .Include(c => c.CampusCourseTeachers) 
-                    .ThenInclude(t => t.Teacher)      
-                .Include(c => c.StudentCourseMarks)   
-                    .ThenInclude(sc => sc.Student)    
-                .FirstOrDefaultAsync(c => c.Id == courseId); 
+                .Include(c => c.CampusCourseTeachers)
+                    .ThenInclude(t => t.Teacher)
+                .Include(c => c.StudentCourseMarks)
+                    .ThenInclude(sc => sc.Student)
+                .Include(c => c.Notifications)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
 
             if (course == null)
-                throw new NotFoundException($"Course with ID {courseId} not found.");
+                throw new NotFoundException($"Course not found.");
 
             return new CourseFullDetailDTO
             {
@@ -120,6 +121,11 @@ namespace CampusCourse.Domain.Services
                     Status = sc.Status,
                     MidtermResult = sc.MidtermResult, 
                     FinalResult = sc.FinalResult 
+                }).ToList(),
+                Notifications = course.Notifications.Select(n => new NotificationDTO
+                {
+                    Text = n.Text,
+                    IsImportant = n.IsImportant
                 }).ToList()
             };
         }
@@ -130,10 +136,66 @@ namespace CampusCourse.Domain.Services
             throw new NotImplementedException();
         }
 
-        Task ICourseService.CreateNotificationAsync(Guid courseId, NotificationDTO dto)
+        public async Task<CourseFullDetailDTO> CreateNotificationAsync(Guid courseId, NotificationDTO dto)
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.CampusCourseTeachers)
+                    .ThenInclude(ct => ct.Teacher)
+                .Include(c => c.StudentCourseMarks)
+                    .ThenInclude(sc => sc.Student)
+                .Include(c => c.Notifications)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            var notification = new Notifications
+            {
+                Id = Guid.NewGuid(),
+                CampusCourseId = courseId,
+                Text = dto.Text,
+                IsImportant = dto.IsImportant,
+            };
+
+            course.Notifications.Add(notification);
+            _dbContext.Notifications.Add(notification);
+            await _dbContext.SaveChangesAsync();
+
+
+            return new CourseFullDetailDTO
+            {
+                Id = course.Id,
+                Name = course.Name,
+                StartYear = course.StartYear,
+                Semester = course.Semester,
+                MaximumStudentsCount = course.MaximumStudentsCount,
+                Annotations = course.Annotations,
+                Requirements = course.Requirements,
+                Teachers = course.CampusCourseTeachers.Select(t => new TeacherInfoDTO
+                {
+                    Id = t.Teacher.Id,
+                    Name = t.Teacher.FullName,
+                    Email = t.Teacher.Email
+                }).ToList(),
+                Students = course.StudentCourseMarks.Select(sc => new StudentInfoDTO
+                {
+                    Id = sc.Student.Student.Id,
+                    Name = sc.Student.Student.FullName,
+                    Email = sc.Student.Student.Email,
+                    Status = sc.Status,
+                    MidtermResult = sc.MidtermResult,
+                    FinalResult = sc.FinalResult
+                }).ToList(),
+                Notifications = course.Notifications.Select(n => new NotificationDTO
+                {
+                    Text = n.Text,
+                    IsImportant = n.IsImportant
+                }).ToList()
+            };
         }
+
 
         Task ICourseService.DeleteCampusCourseAsync(Guid courseId)
         {

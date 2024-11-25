@@ -28,6 +28,6 @@ namespace CampusCourse.Domain.Models.BaseModel
 
         public List<StudentCourseMark> StudentCourseMarks { get; set; }
 
-
+        public List<Notifications> Notifications { get; set; }
     }
 }
