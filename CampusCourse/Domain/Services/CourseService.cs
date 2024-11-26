@@ -1,11 +1,13 @@
 ﻿using CampusCourse.Data;
 using CampusCourse.Data.DTOs;
+using CampusCourse.Data.Enums;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Models.JoinTables;
 using CampusCourse.Domain.Services.Interfaces;
 using CampusCourse.Middleware.Exception;
 using CampusCourse.Security;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 
 namespace CampusCourse.Domain.Services
@@ -138,8 +140,6 @@ namespace CampusCourse.Domain.Services
             return CreateCourseFullDetailDTO(course);
         }
 
-        //# In progress
-
         public async Task<CourseFullDetailDTO> EditRequirementsAndAnnotationsAsync(Guid courseId, EditCampusCourseRequirementsAndAnnotationsDTO dto)
         {
             var currentUserId = _userContextHelper.GetCurrentUserId();
@@ -166,12 +166,44 @@ namespace CampusCourse.Domain.Services
 
         }
 
-        Task<CourseFullDetailDTO> ICourseService.EditCampusCourseAsync(Guid courseId, EditCampusCourseDTO dto)
+        public async Task<CourseFullDetailDTO> EditCampusCourseAsync(Guid courseId, EditCampusCourseDTO dto)
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var course = await _dbContext.CampusCourses
+               .Include(c => c.CampusCourseTeachers)
+                   .ThenInclude(ct => ct.Teacher)
+               .Include(c => c.StudentCourseMarks)
+                   .ThenInclude(sc => sc.Student)
+               .Include(c => c.CampusCourseNotifications)
+                   .ThenInclude(ccn => ccn.Notification)
+               .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            course.Name = dto.Name;
+            course.StartYear = dto.StartYear;
+            course.MaximumStudentsCount = dto.MaximumStudentsCount;
+            course.Semester = dto.Semester;
+            course.Requirements = dto.Requirements;
+            course.Annotations = dto.Annotations;
+
+            if (course.MainTeacherId != dto.MainTeacherId)
+            {
+                course.MainTeacherId = dto.MainTeacherId;
+            }
+
+            _dbContext.CampusCourses.Update(course);
+            await _dbContext.SaveChangesAsync();
+
+            return CreateCourseFullDetailDTO(course);
         }
 
-       
+
+
+        //# In progress
+
 
         Task<CourseDetailDTO> ICourseService.EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
         {
@@ -228,7 +260,8 @@ namespace CampusCourse.Domain.Services
                 {
                     Id = t.Teacher.Id,
                     Name = t.Teacher.FullName,
-                    Email = t.Teacher.Email
+                    Email = t.Teacher.Email,
+                    IsMain = t.TeacherId == course.MainTeacherId
                 }).ToList(),
                 Students = course.StudentCourseMarks.Select(sc => new StudentInfoDTO
                 {
