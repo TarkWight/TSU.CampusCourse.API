@@ -121,9 +121,28 @@ namespace CampusCourse.Domain.Services
             return groupDTOs;
         }
 
-        public Task<List<GroupCourseDetailDTO>> GetGroupCoursesAsync(Guid id)
+        public async Task<List<GroupCourseDetailDTO>> GetGroupCoursesAsync(Guid id)
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var groupCourses = await _dbContext.GroupCourses
+                .Where(gc => gc.GroupId == id)
+                .Include(gc => gc.CampusCourse)
+                .ToListAsync();
+
+            var courseDTOs = groupCourses.Select(gc => new GroupCourseDetailDTO
+            {
+                Id = gc.CampusCourse.Id,
+                Name = gc.CampusCourse.Name,
+                StartYear = gc.CampusCourse.StartYear,
+                MaximumStudentsCount = gc.CampusCourse.MaximumStudentsCount,
+                RemainingSlotsCount = gc.CampusCourse.MaximumStudentsCount - gc.CampusCourse.StudentsEnrolledCount,
+                CourseStatus = gc.CampusCourse.Status,
+                Semester = gc.CampusCourse.Semester
+            }).ToList();
+
+            return courseDTOs;
         }
+
     }
 }
