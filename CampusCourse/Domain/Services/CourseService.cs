@@ -296,6 +296,8 @@ namespace CampusCourse.Domain.Services
 
         public async Task<CourseFullDetailDTO> EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentStatusDTO dto)
         {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
             var course = await _dbContext.CampusCourses
                 .Include(c => c.StudentCourseMarks)
                 .FirstOrDefaultAsync(c => c.Id == courseId);

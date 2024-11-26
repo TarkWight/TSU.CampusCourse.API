@@ -36,11 +36,8 @@ namespace CampusCourse.Controllers
         [HttpPost]
         public async Task<ActionResult<GroupDTO>> CreateGroupAsync([FromBody] CreateCampusGroupDTO dto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
             var group = await _groupService.CreateGroupAsync(dto);
-            return CreatedAtAction(nameof(GetAllGroupsAsync), new { id = group.Id }, group);
+            return Ok(group);
         }
 
         // PUT /groups/{id}

@@ -8,6 +8,5 @@ namespace CampusCourse.Domain.Models.BaseModel
         [Key]
         public Guid Id { get; set; }
         public string Name { get; set; }
-        public List<GroupCourses> GroupCourses { get; set; }
     }
 }
