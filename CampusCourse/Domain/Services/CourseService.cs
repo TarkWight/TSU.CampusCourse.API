@@ -322,6 +322,15 @@ namespace CampusCourse.Domain.Services
             _dbContext.CampusCourses.Add(newCourse);
             await _dbContext.SaveChangesAsync();
 
+            var mainTeacherCourseRelation = new CampusCourseTeachers
+            {
+                CampusCourseId = newCourse.Id,
+                TeacherId = dto.MainTeacherId
+            };
+
+            _dbContext.CampusCourseTeachers.Add(mainTeacherCourseRelation);
+            await _dbContext.SaveChangesAsync();
+
             var groupCourse = new GroupCourses
             {
                 GroupId = groupId,
@@ -415,6 +424,36 @@ namespace CampusCourse.Domain.Services
             return groupDTOs;
         }
 
+        public async Task DeleteCampusCourseAsync(Guid courseId)
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.CampusCourseStudents) 
+                .Include(c => c.CampusCourseTeachers)
+                .Include(c => c.StudentCourseMarks)
+                .Include(c => c.CampusCourseNotifications)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            _dbContext.CampusCourseStudents.RemoveRange(course.CampusCourseStudents);
+            _dbContext.CampusCourseTeachers.RemoveRange(course.CampusCourseTeachers);
+            _dbContext.StudentCourseMarks.RemoveRange(course.StudentCourseMarks);
+            _dbContext.CampusCourseNotifications.RemoveRange(course.CampusCourseNotifications);
+
+            var groupCourses = await _dbContext.GroupCourses
+                .Where(gc => gc.CampusCourseId == courseId)
+                .ToListAsync();
+
+            _dbContext.GroupCourses.RemoveRange(groupCourses);
+
+            _dbContext.CampusCourses.Remove(course);
+
+            await _dbContext.SaveChangesAsync();
+        }
+
         //# In progress
 
         //TODO: Вернуться после групп
@@ -430,10 +469,7 @@ namespace CampusCourse.Domain.Services
             throw new NotImplementedException();
         }
 
-        Task ICourseService.DeleteCampusCourseAsync(Guid courseId)
-        {
-            throw new NotImplementedException();
-        }
+        
 
     }
 }
