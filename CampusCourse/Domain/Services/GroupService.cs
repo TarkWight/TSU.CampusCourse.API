@@ -106,9 +106,19 @@ namespace CampusCourse.Domain.Services
             };
         }
 
-        public Task<List<GroupDTO>> GetAllGroupsAsync()
+        public async Task<List<GroupDTO>> GetAllGroupsAsync()
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var groups = await _dbContext.Groups.ToListAsync();
+
+            var groupDTOs = groups.Select(group => new GroupDTO
+            {
+                Id = group.Id,
+                Name = group.Name
+            }).ToList();
+
+            return groupDTOs;
         }
 
         public Task<List<GroupCourseDetailDTO>> GetGroupCoursesAsync(Guid id)
