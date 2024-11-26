@@ -1,4 +1,5 @@
 ﻿using CampusCourse.Domain.Models.BaseModel;
+using CampusCourse.Domain.Models.JoinTables;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusCourse.Data

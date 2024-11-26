@@ -1,4 +1,5 @@
 ﻿using CampusCourse.Data.Enums;
+using CampusCourse.Domain.Models.JoinTables;
 using System.ComponentModel.DataAnnotations;
 
 namespace CampusCourse.Domain.Models.BaseModel

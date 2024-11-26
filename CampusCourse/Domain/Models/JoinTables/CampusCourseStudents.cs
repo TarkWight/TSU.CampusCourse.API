@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using CampusCourse.Domain.Models.BaseModel;
 
-namespace CampusCourse.Domain.Models.BaseModel
+namespace CampusCourse.Domain.Models.JoinTables
 {
     public class CampusCourseStudents
     {
