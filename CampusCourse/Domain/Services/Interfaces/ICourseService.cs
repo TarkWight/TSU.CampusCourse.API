@@ -1,4 +1,5 @@
 ﻿using CampusCourse.Data.DTOs;
+using CampusCourse.Data.Enums;
 
 namespace CampusCourse.Domain.Services.Interfaces
 {
@@ -7,7 +8,7 @@ namespace CampusCourse.Domain.Services.Interfaces
         Task<CourseFullDetailDTO> GetCourseDetailsAsync(Guid courseId);
         Task SignUpForCourseAsync(Guid courseId);
         Task<CourseFullDetailDTO> EditCourseStatusAsync(Guid courseId, EditCourseStatusDTO dto);
-        Task EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto);
+        Task<CourseFullDetailDTO> EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentStatusDTO status);
         Task <CourseFullDetailDTO> CreateNotificationAsync(Guid courseId, NotificationDTO dto);
         Task<CourseDetailDTO> EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto);
         Task<GroupCoursesDTO> CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto);

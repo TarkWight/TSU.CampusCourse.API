@@ -8,7 +8,7 @@ using CampusCourse.Middleware.Exception;
 using CampusCourse.Security;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
-
+using System.Linq;
 
 namespace CampusCourse.Domain.Services
 {
@@ -27,9 +27,9 @@ namespace CampusCourse.Domain.Services
             var currentUserId = _userContextHelper.GetCurrentUserId();
 
             var course = await _dbContext.CampusCourses
-                .Include(c => c.CampusCourseTeachers) 
-                    .ThenInclude(ct => ct.Teacher)  
-                .Include(c => c.StudentCourseMarks)  
+                .Include(c => c.CampusCourseTeachers)
+                    .ThenInclude(ct => ct.Teacher)
+                .Include(c => c.StudentCourseMarks)
                 .FirstOrDefaultAsync(c => c.Id == courseId);
 
             if (course == null)
@@ -87,8 +87,8 @@ namespace CampusCourse.Domain.Services
                     .ThenInclude(ct => ct.Teacher)
                 .Include(c => c.StudentCourseMarks)
                     .ThenInclude(sc => sc.Student)
-                .Include(c => c.CampusCourseNotifications) 
-                    .ThenInclude(ccn => ccn.Notification) 
+                .Include(c => c.CampusCourseNotifications)
+                    .ThenInclude(ccn => ccn.Notification)
                 .FirstOrDefaultAsync(c => c.Id == courseId);
 
             if (course == null)
@@ -202,12 +202,12 @@ namespace CampusCourse.Domain.Services
 
         public async Task SignUpForCourseAsync(Guid courseId)
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId(); 
+            var currentUserId = _userContextHelper.GetCurrentUserId();
 
             var course = await _dbContext.CampusCourses
                 .Include(c => c.CampusCourseTeachers)
                 .Include(c => c.CampusCourseStudents)
-                .Include(c => c.CampusCourseStudentsQueue)
+                .Include(c => c.StudentCourseMarks)
                 .FirstOrDefaultAsync(c => c.Id == courseId);
 
             if (course == null)
@@ -219,29 +219,66 @@ namespace CampusCourse.Domain.Services
             if (course.CampusCourseTeachers.Any(ct => ct.TeacherId == currentUserId))
                 throw new BadRequestException("You cannot sign up for a course you are teaching.");
 
-            if (course.CampusCourseStudentsQueue.Any(sq => sq.StudentId == currentUserId))
-                throw new BadRequestException("You are already in the queue for this course.");
+            if (course.CampusCourseStudents.Any(cs => cs.StudentId == currentUserId))
+                throw new BadRequestException("You are already signed up for this course.");
 
+            if (course.StudentsInQueueCount >= course.MaximumStudentsCount)
+                throw new BadRequestException("The queue is full.");
 
-            if (course.StudentsEnrolledCount + course.StudentsInQueueCount >= course.MaximumStudentsCount)
+            if (course.StudentsEnrolledCount >= course.MaximumStudentsCount)
             {
-                throw new BadRequestException("The course is full and the queue cannot accept more students.");
+                throw new BadRequestException("The course is full.");
             }
             else
             {
-                var studentInQueue = new CampusCourseStudentsQueue
+                // Добавляем запись об оценках студента
+                var studentMarks = new StudentCourseMarks
                 {
                     Id = Guid.NewGuid(),
                     CampusCourseId = courseId,
-                    StudentId = currentUserId,
+                    StudentId = currentUserId, // Прямая связь с User
+                    Status = StudentStatuses.InQueue,
+                    MidtermResult = StudentMarks.NotDefined,
+                    FinalResult = StudentMarks.NotDefined
                 };
 
-                _dbContext.CampusCourseStudentsQueue.Add(studentInQueue);
+                _dbContext.StudentCourseMarks.Add(studentMarks);
+
+                // Добавляем запись о студенте в курс
+                var studentInCourse = new CampusCourseStudents
+                {
+                    Id = Guid.NewGuid(),
+                    CampusCourseId = courseId,
+                    StudentId = currentUserId
+                };
+
+                _dbContext.CampusCourseStudents.Add(studentInCourse);
+
+                // Увеличиваем счётчик студентов в очереди
                 course.StudentsInQueueCount++;
 
                 await _dbContext.SaveChangesAsync();
             }
         }
+
+
+
+        public async Task<CourseFullDetailDTO> EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentStatusDTO dto)
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.CampusCourseStudents)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            return CreateCourseFullDetailDTO(course);
+        }
+
+
+
 
 
 
@@ -253,11 +290,7 @@ namespace CampusCourse.Domain.Services
             throw new NotImplementedException();
         }
 
-        Task ICourseService.EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
-        {
-            throw new NotImplementedException();
-        }
-
+        
 
         Task<GroupCoursesDTO> ICourseService.GetTeachingCoursesAsync()
         {
@@ -282,6 +315,20 @@ namespace CampusCourse.Domain.Services
         //## HELPFULL
         private CourseFullDetailDTO CreateCourseFullDetailDTO(CampusCourses course)
         {
+            var allStudents = course.StudentCourseMarks
+                .Select(sc => new StudentInfoDTO
+                {
+                    Id = sc.StudentId,
+                    Name = sc.Student.FullName,
+                    Email = sc.Student.Email,
+                    Status = sc.MidtermResult != StudentMarks.NotDefined || sc.FinalResult != StudentMarks.NotDefined
+                        ? StudentStatuses.Accepted
+                        : StudentStatuses.InQueue,
+                    MidtermResult = sc.MidtermResult != StudentMarks.NotDefined ? sc.MidtermResult : StudentMarks.NotDefined,
+                    FinalResult = sc.FinalResult != StudentMarks.NotDefined ? sc.FinalResult : StudentMarks.NotDefined
+                })
+                .ToList();
+
             return new CourseFullDetailDTO
             {
                 Id = course.Id,
@@ -301,15 +348,7 @@ namespace CampusCourse.Domain.Services
                     Email = t.Teacher.Email,
                     IsMain = t.TeacherId == course.MainTeacherId
                 }).ToList(),
-                Students = course.StudentCourseMarks.Select(sc => new StudentInfoDTO
-                {
-                    Id = sc.Student.Student.Id,
-                    Name = sc.Student.Student.FullName,
-                    Email = sc.Student.Student.Email,
-                    Status = sc.Status,
-                    MidtermResult = sc.MidtermResult,
-                    FinalResult = sc.FinalResult
-                }).ToList(),
+                Students = allStudents, 
                 Notifications = course.CampusCourseNotifications.Select(ccn => new NotificationDTO
                 {
                     Text = ccn.Notification.Text,
@@ -317,5 +356,9 @@ namespace CampusCourse.Domain.Services
                 }).ToList()
             };
         }
+
+
+
+
     }
 }

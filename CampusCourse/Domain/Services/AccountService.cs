@@ -46,10 +46,10 @@ namespace CampusCourse.Services
         public async Task<TokenResponse> LoginAsync(UserLoginDTO dto)
         {
             var user = await _userRepository.FindByEmailAsync(dto.Email)
-                        ?? throw new UnauthorizedException("Invalid email or password.");
+                        ?? throw new BadRequestException("Invalid email or password.");
 
             if (!HashingHelper.VerifyPassword(dto.Password, user.Password))
-                throw new UnauthorizedException("Invalid email or password.");
+                throw new BadRequestException("Invalid email or password.");
 
             var token = _tokenService.GenerateToken(user);
             return new TokenResponse { Token = token };

@@ -3,6 +3,7 @@ using CampusCourse.Data.DTOs;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Swashbuckle.AspNetCore.Annotations;
 using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Data.Enums;
 
 namespace CampusCourse.Controllers
 {
@@ -48,10 +49,10 @@ namespace CampusCourse.Controllers
 
         // POST: /courses/{id}/student-status/{studentId}
         [HttpPost("{id}/student-status/{studentId}")]
-        public async Task<IActionResult> EditStudentStatus(Guid id, Guid studentId, [FromBody] EditCourseStudentMarkDTO dto)
+        public async Task<IActionResult> EditStudentStatus(Guid id, Guid studentId, [FromBody] EditCourseStudentStatusDTO dto)
         {
-            await _courseService.EditStudentStatusAsync(id, studentId, dto);
-            return Ok();
+            var result = await _courseService.EditStudentStatusAsync(id, studentId, dto);
+            return Ok(result);
         }
 
         // POST: /courses/{id}/notifications

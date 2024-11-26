@@ -12,7 +12,6 @@ namespace CampusCourse.Data
         public DbSet<CampusCourses> CampusCourses { get; set; }
         public DbSet<Notifications> Notifications { get; set; }
         public DbSet<CampusCourseStudents> CampusCourseStudents { get; set; }
-        public DbSet<CampusCourseStudentsQueue> CampusCourseStudentsQueue { get; set; }
         public DbSet<CampusCourseTeachers> CampusCourseTeachers { get; set; }
         public DbSet<CampusCourseNotifications> CampusCourseNotifications { get; set; }
         public DbSet<StudentCourseMarks> StudentCourseMarks { get; set; }

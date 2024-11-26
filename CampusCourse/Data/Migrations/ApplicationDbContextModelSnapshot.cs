@@ -155,27 +155,6 @@ namespace CampusCourse.Data.Migrations
                     b.ToTable("CampusCourseStudents");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseStudentsQueue", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CampusCourseId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("StudentId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CampusCourseId");
-
-                    b.HasIndex("StudentId");
-
-                    b.ToTable("CampusCourseStudentsQueue");
-                });
-
             modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseTeachers", b =>
                 {
                     b.Property<Guid>("Id")
@@ -265,25 +244,6 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("Student");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseStudentsQueue", b =>
-                {
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourses", "CampusCourse")
-                        .WithMany("CampusCourseStudentsQueue")
-                        .HasForeignKey("CampusCourseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.User", "Student")
-                        .WithMany()
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("CampusCourse");
-
-                    b.Navigation("Student");
-                });
-
             modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseTeachers", b =>
                 {
                     b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourses", "CampusCourse")
@@ -311,7 +271,7 @@ namespace CampusCourse.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CampusCourse.Domain.Models.JoinTables.CampusCourseStudents", "Student")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.User", "Student")
                         .WithMany()
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -327,8 +287,6 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("CampusCourseNotifications");
 
                     b.Navigation("CampusCourseStudents");
-
-                    b.Navigation("CampusCourseStudentsQueue");
 
                     b.Navigation("CampusCourseTeachers");
 
