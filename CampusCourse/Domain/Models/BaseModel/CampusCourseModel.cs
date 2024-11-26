@@ -19,6 +19,7 @@ namespace CampusCourse.Domain.Models.BaseModel
         public string Annotations { get; set; }
         public Guid MainTeacherId { get; set; }
         public List<CampusCourseStudents> CampusCourseStudents { get; set; }
+        public List<CampusCourseStudentsQueue> CampusCourseStudentsQueue { get; set; }
         public List<CampusCourseTeachers> CampusCourseTeachers { get; set; }
         public List<StudentCourseMarks> StudentCourseMarks { get; set; }
         public List<CampusCourseNotifications> CampusCourseNotifications { get; set; }

@@ -200,6 +200,49 @@ namespace CampusCourse.Domain.Services
             return CreateCourseFullDetailDTO(course);
         }
 
+        public async Task SignUpForCourseAsync(Guid courseId)
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId(); 
+
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.CampusCourseTeachers)
+                .Include(c => c.CampusCourseStudents)
+                .Include(c => c.CampusCourseStudentsQueue)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            if (course.Status != CourseStatuses.OpenForAssigning)
+                throw new BadRequestException("The course is closed for new applications.");
+
+            if (course.CampusCourseTeachers.Any(ct => ct.TeacherId == currentUserId))
+                throw new BadRequestException("You cannot sign up for a course you are teaching.");
+
+            if (course.CampusCourseStudentsQueue.Any(sq => sq.StudentId == currentUserId))
+                throw new BadRequestException("You are already in the queue for this course.");
+
+
+            if (course.StudentsEnrolledCount + course.StudentsInQueueCount >= course.MaximumStudentsCount)
+            {
+                throw new BadRequestException("The course is full and the queue cannot accept more students.");
+            }
+            else
+            {
+                var studentInQueue = new CampusCourseStudentsQueue
+                {
+                    Id = Guid.NewGuid(),
+                    CampusCourseId = courseId,
+                    StudentId = currentUserId,
+                };
+
+                _dbContext.CampusCourseStudentsQueue.Add(studentInQueue);
+                course.StudentsInQueueCount++;
+
+                await _dbContext.SaveChangesAsync();
+            }
+        }
+
 
 
         //# In progress
@@ -222,11 +265,6 @@ namespace CampusCourse.Domain.Services
         }
 
         Task<GroupCoursesDTO> ICourseService.GetUserCoursesAsync()
-        {
-            throw new NotImplementedException();
-        }
-
-        Task ICourseService.SignUpForCourseAsync(Guid courseId)
         {
             throw new NotImplementedException();
         }
