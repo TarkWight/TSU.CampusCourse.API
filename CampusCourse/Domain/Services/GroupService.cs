@@ -2,6 +2,7 @@
 using CampusCourse.Data.DTOs;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Middleware.Exception;
 using CampusCourse.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,10 +38,52 @@ namespace CampusCourse.Domain.Services
             };
         }
 
-        public Task DeleteGroupAsync(Guid id)
+        public async Task DeleteGroupAsync(Guid id)
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var group = await _dbContext.Groups.FindAsync(id);
+            if (group == null)
+            {
+                throw new NotFoundException("Group not found");
+            }
+
+            var groupCourses = await _dbContext.GroupCourses
+                .Where(gc => gc.GroupId == id)
+                .ToListAsync();
+
+            var courseIds = groupCourses.Select(gc => gc.CampusCourseId).ToList();
+
+            if (courseIds.Any())
+            {
+                _dbContext.CampusCourseStudents.RemoveRange(
+                    _dbContext.CampusCourseStudents.Where(cs => courseIds.Contains(cs.CampusCourseId))
+                );
+
+                _dbContext.CampusCourseTeachers.RemoveRange(
+                    _dbContext.CampusCourseTeachers.Where(ct => courseIds.Contains(ct.CampusCourseId))
+                );
+
+                _dbContext.CampusCourseNotifications.RemoveRange(
+                    _dbContext.CampusCourseNotifications.Where(cn => courseIds.Contains(cn.CampusCourseId))
+                );
+
+                _dbContext.StudentCourseMarks.RemoveRange(
+                    _dbContext.StudentCourseMarks.Where(sm => courseIds.Contains(sm.CampusCourseId))
+                );
+
+                _dbContext.CampusCourses.RemoveRange(
+                    _dbContext.CampusCourses.Where(c => courseIds.Contains(c.Id))
+                );
+            }
+
+            _dbContext.GroupCourses.RemoveRange(groupCourses);
+
+            _dbContext.Groups.Remove(group);
+
+            await _dbContext.SaveChangesAsync();
         }
+
 
         public Task<GroupDTO> EditGroupAsync(Guid id, EditCampusGroupDTO dto)
         {
