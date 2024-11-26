@@ -325,21 +325,13 @@ namespace CampusCourse.Domain.Services
         }
 
 
-
-
-
-
-
-
         //# In progress
 
-
+        //TODO: Вернуться после групп
         Task<CourseDetailDTO> ICourseService.EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
         {
             throw new NotImplementedException();
         }
-
-        
 
         Task<GroupCoursesDTO> ICourseService.GetTeachingCoursesAsync()
         {
