@@ -5,7 +5,7 @@ namespace CampusCourse.Security.Token
 {
     public interface ITokenService
     {
-        string GenerateToken(UserModel user);
+        string GenerateToken(User user);
         ClaimsPrincipal? ValidateToken(string token);
     }
 

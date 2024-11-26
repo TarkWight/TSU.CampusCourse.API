@@ -1,6 +1,6 @@
 ﻿using CampusCourse.Data;
 using CampusCourse.Data.DTOs;
-using CampusCourse.Domain.Interfaces;
+using CampusCourse.Domain.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -70,7 +70,7 @@ namespace CampusCourse.Controllers
         public IActionResult Logout()
         {
             _accountService.LogoutAsync();
-            return Ok(new { Message = "UserModel logged out successfully" });
+            return Ok(new { Message = "User logged out successfully" });
         }
 
         // GET: api/account/profile

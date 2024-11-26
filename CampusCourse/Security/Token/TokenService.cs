@@ -7,7 +7,7 @@ namespace CampusCourse.Security.Token
 {
     public class TokenService : ITokenService
     {
-        public string GenerateToken(UserModel user)
+        public string GenerateToken(User user)
         {
             var claims = new List<Claim>
         {

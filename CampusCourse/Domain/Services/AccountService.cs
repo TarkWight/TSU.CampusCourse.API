@@ -1,11 +1,11 @@
 ﻿using CampusCourse.Data.DTOs;
-using CampusCourse.Domain.Interfaces;
-using CampusCourse.Domain.Models;
 using CampusCourse.Middleware.Exception;
 using CampusCourse.Security.Token;
 using CampusCourse.Security;
 using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Models.BaseModel;
+using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Domain.Models.AuthModels;
 
 namespace CampusCourse.Services
 {
@@ -28,9 +28,9 @@ namespace CampusCourse.Services
                 throw new BadRequestException("Passwords do not match.");
 
             if (await _userRepository.ExistsByEmailAsync(dto.Email))
-                throw new BadRequestException("UserModel with this email already exists.");
+                throw new BadRequestException("User with this email already exists.");
 
-            var user = new UserModel
+            var user = new User
             {
                 FullName = dto.FullName,
                 BirthDate = dto.BirthDate,
@@ -46,13 +46,13 @@ namespace CampusCourse.Services
         public async Task<TokenResponse> LoginAsync(UserLoginDTO dto)
         {
             var user = await _userRepository.FindByEmailAsync(dto.Email)
-                        ?? throw new UnauthorizedException("Invalid email or password.");
+                        ?? throw new BadRequestException("Invalid email or password.");
 
             if (!HashingHelper.VerifyPassword(dto.Password, user.Password))
-                throw new UnauthorizedException("Invalid email or password.");
+                throw new BadRequestException("Invalid email or password.");
 
-            //var token = _tokenService.GenerateToken(user);
-            return new TokenResponse { Token = "token" };
+            var token = _tokenService.GenerateToken(user);
+            return new TokenResponse { Token = token };
         }
 
         public Task<bool> LogoutAsync()
@@ -65,7 +65,7 @@ namespace CampusCourse.Services
         {
             var userId = GetCurrentUserId();
             var user = await _userRepository.GetByIdAsync(userId)
-                        ?? throw new NotFoundException("UserModel not found.");
+                        ?? throw new NotFoundException("User not found.");
 
             return new UserProfileDTO
             {
@@ -79,7 +79,7 @@ namespace CampusCourse.Services
         {
             var userId = GetCurrentUserId();
             var user = await _userRepository.GetByIdAsync(userId)
-                        ?? throw new NotFoundException("UserModel not found.");
+                        ?? throw new NotFoundException("User not found.");
 
             user.FullName = dto.FullName ?? user.FullName;
             user.BirthDate = dto.BirthDate != default ? dto.BirthDate : user.BirthDate;
@@ -98,7 +98,7 @@ namespace CampusCourse.Services
         {
             var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirst("user_id");
             if (userIdClaim == null)
-                throw new UnauthorizedException("UserModel ID not found in token.");
+                throw new UnauthorizedException("User ID not found in token.");
             return Guid.Parse(userIdClaim.Value);
         }
     }
