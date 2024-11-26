@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace CampusCourse.Domain.Models
+namespace CampusCourse.Domain.Models.AuthModels
 {
     public class UserRegisterModel
     {

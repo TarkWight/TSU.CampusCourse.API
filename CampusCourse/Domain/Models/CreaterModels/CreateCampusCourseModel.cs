@@ -1,7 +1,7 @@
 ﻿using CampusCourse.Data.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace CampusCourse.Domain.Models
+namespace CampusCourse.Domain.Models.CreaterModels
 {
     public class CreateCampusCourseModel
     {

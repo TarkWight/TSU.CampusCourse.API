@@ -1,11 +1,11 @@
 ﻿using CampusCourse.Data.DTOs;
-using CampusCourse.Domain.Models;
 using CampusCourse.Middleware.Exception;
 using CampusCourse.Security.Token;
 using CampusCourse.Security;
 using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Domain.Models.AuthModels;
 
 namespace CampusCourse.Services
 {

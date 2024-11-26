@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace CampusCourse.Domain.Models
+namespace CampusCourse.Domain.Models.EditModels
 {
     public class EditCampusGroupModel
     {

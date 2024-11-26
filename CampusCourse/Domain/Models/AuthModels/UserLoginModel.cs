@@ -1,7 +1,7 @@
 ﻿using CampusCourse.Security;
 using System.ComponentModel.DataAnnotations;
 
-namespace CampusCourse.Domain.Models
+namespace CampusCourse.Domain.Models.AuthModels
 {
     public class UserLoginModel
     {

@@ -1,5 +1,5 @@
 ﻿using CampusCourse.Data.DTOs;
-using CampusCourse.Domain.Models;
+using CampusCourse.Domain.Models.AuthModels;
 
 namespace CampusCourse.Domain.Services.Interfaces
 {
