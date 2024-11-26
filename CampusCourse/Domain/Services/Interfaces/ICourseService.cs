@@ -11,12 +11,12 @@ namespace CampusCourse.Domain.Services.Interfaces
         Task<CourseFullDetailDTO> EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentStatusDTO status);
         Task <CourseFullDetailDTO> CreateNotificationAsync(Guid courseId, NotificationDTO dto);
         Task<CourseDetailDTO> EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto);
-        Task<GroupCoursesDTO> CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto);
+        Task<List<GroupDTO>> CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto);
         Task<CourseFullDetailDTO> EditRequirementsAndAnnotationsAsync(Guid courseId, EditCampusCourseRequirementsAndAnnotationsDTO dto);
         Task<CourseFullDetailDTO> EditCampusCourseAsync(Guid courseId, EditCampusCourseDTO dto);
         Task DeleteCampusCourseAsync(Guid courseId);
         Task<CourseFullDetailDTO> AddTeacherToCourseAsync(Guid courseId, AddTeacherToCourseDTO dto);
-        Task<GroupCoursesDTO> GetUserCoursesAsync();
-        Task<GroupCoursesDTO> GetTeachingCoursesAsync();
+        Task<List<GroupDTO>> GetUserCoursesAsync();
+        Task<List<GroupDTO>> GetTeachingCoursesAsync();
     }
 }

@@ -24,7 +24,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 
 builder.Services.AddScoped<ICourseService, CourseService>();
-
+builder.Services.AddScoped<IGroupService, GroupService>();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 

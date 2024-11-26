@@ -296,6 +296,8 @@ namespace CampusCourse.Domain.Services
 
         public async Task<CourseFullDetailDTO> EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentStatusDTO dto)
         {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
             var course = await _dbContext.CampusCourses
                 .Include(c => c.StudentCourseMarks)
                 .FirstOrDefaultAsync(c => c.Id == courseId);
@@ -333,17 +335,17 @@ namespace CampusCourse.Domain.Services
             throw new NotImplementedException();
         }
 
-        Task<GroupCoursesDTO> ICourseService.GetTeachingCoursesAsync()
+        Task<List<GroupDTO>> ICourseService.GetTeachingCoursesAsync()
         {
             throw new NotImplementedException();
         }
 
-        Task<GroupCoursesDTO> ICourseService.GetUserCoursesAsync()
+        Task<List<GroupDTO>> ICourseService.GetUserCoursesAsync()
         {
             throw new NotImplementedException();
         }
 
-        Task<GroupCoursesDTO> ICourseService.CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
+        Task<List<GroupDTO>> ICourseService.CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
         {
             throw new NotImplementedException();
         }
