@@ -54,6 +54,7 @@ namespace CampusCourse.Domain.Services
 
             var courseIds = groupCourses.Select(gc => gc.CampusCourseId).ToList();
 
+            // TODO: Рассмотреть возможность замены на OnModelCreating
             if (courseIds.Any())
             {
                 _dbContext.CampusCourseStudents.RemoveRange(
@@ -85,9 +86,24 @@ namespace CampusCourse.Domain.Services
         }
 
 
-        public Task<GroupDTO> EditGroupAsync(Guid id, EditCampusGroupDTO dto)
+        public async Task<GroupDTO> EditGroupAsync(Guid id, EditCampusGroupDTO dto)
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var group = await _dbContext.Groups.FindAsync(id);
+
+            if (group == null)
+                throw new NotFoundException($"Group not found.");
+
+            group.Name = dto.Name;
+
+            await _dbContext.SaveChangesAsync();
+
+            return new GroupDTO
+            {
+                Id = group.Id,
+                Name = group.Name
+            };
         }
 
         public Task<List<GroupDTO>> GetAllGroupsAsync()
