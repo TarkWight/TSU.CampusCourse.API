@@ -6,10 +6,6 @@ namespace CampusCourse.Domain.Models.BaseModel
     {
         [Key]
         public Guid Id { get; set; }
-
-        public Guid CampusCourseId { get; set; }
-        //public CampusCoursesModel CampusCourse { get; set; }
-
         public string Text { get; set; }
         public bool IsImportant { get; set; }
     }

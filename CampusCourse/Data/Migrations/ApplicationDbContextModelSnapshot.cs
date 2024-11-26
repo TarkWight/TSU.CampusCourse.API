@@ -22,49 +22,7 @@ namespace CampusCourse.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourseStudents", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CampusCourseId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("StudentId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CampusCourseId");
-
-                    b.HasIndex("StudentId");
-
-                    b.ToTable("CampusCourseStudents");
-                });
-
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourseTeachers", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CampusCourseId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TeacherId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CampusCourseId");
-
-                    b.HasIndex("TeacherId");
-
-                    b.ToTable("CampusCourseTeachers");
-                });
-
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourses", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -105,12 +63,6 @@ namespace CampusCourse.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CampusCourseId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("CampusCoursesModelId")
-                        .HasColumnType("uuid");
-
                     b.Property<bool>("IsImportant")
                         .HasColumnType("boolean");
 
@@ -120,12 +72,102 @@ namespace CampusCourse.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CampusCoursesModelId");
-
                     b.ToTable("Notifications");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMark", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("BirthDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseNotifications", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CampusCourseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("NotificationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampusCourseId");
+
+                    b.HasIndex("NotificationId");
+
+                    b.ToTable("CampusCourseNotifications");
+                });
+
+            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseStudents", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CampusCourseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampusCourseId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("CampusCourseStudents");
+                });
+
+            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseTeachers", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CampusCourseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CampusCourseId");
+
+                    b.HasIndex("TeacherId");
+
+                    b.ToTable("CampusCourseTeachers");
+                });
+
+            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.StudentCourseMarks", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -155,44 +197,34 @@ namespace CampusCourse.Data.Migrations
                     b.ToTable("StudentCourseMarks");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.UserModel", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseNotifications", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourses", "CampusCourse")
+                        .WithMany("CampusCourseNotifications")
+                        .HasForeignKey("CampusCourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Property<DateTime>("BirthDate")
-                        .HasColumnType("timestamp with time zone");
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.Notifications", "Notification")
+                        .WithMany()
+                        .HasForeignKey("NotificationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Navigation("CampusCourse");
 
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("Role")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Users");
+                    b.Navigation("Notification");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourseStudents", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseStudents", b =>
                 {
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", "CampusCourse")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourses", "CampusCourse")
                         .WithMany("CampusCourseStudents")
                         .HasForeignKey("CampusCourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.UserModel", "Student")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.User", "Student")
                         .WithMany()
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -203,15 +235,15 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("Student");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourseTeachers", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.CampusCourseTeachers", b =>
                 {
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", "CampusCourse")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourses", "CampusCourse")
                         .WithMany("CampusCourseTeachers")
                         .HasForeignKey("CampusCourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.UserModel", "Teacher")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.User", "Teacher")
                         .WithMany()
                         .HasForeignKey("TeacherId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -222,22 +254,15 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("Teacher");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.Notifications", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.JoinTables.StudentCourseMarks", b =>
                 {
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", null)
-                        .WithMany("Notifications")
-                        .HasForeignKey("CampusCoursesModelId");
-                });
-
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMark", b =>
-                {
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", "CampusCourse")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourses", "CampusCourse")
                         .WithMany("StudentCourseMarks")
                         .HasForeignKey("CampusCourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourseStudents", "Student")
+                    b.HasOne("CampusCourse.Domain.Models.JoinTables.CampusCourseStudents", "Student")
                         .WithMany()
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -248,13 +273,13 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("Student");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourses", b =>
                 {
+                    b.Navigation("CampusCourseNotifications");
+
                     b.Navigation("CampusCourseStudents");
 
                     b.Navigation("CampusCourseTeachers");
-
-                    b.Navigation("Notifications");
 
                     b.Navigation("StudentCourseMarks");
                 });

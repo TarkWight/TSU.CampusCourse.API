@@ -58,8 +58,8 @@ namespace CampusCourse.Controllers
         [HttpPost("{id}/notifications")]
         public async Task<ActionResult<CourseFullDetailDTO>> CreateNotification(Guid id, [FromBody] NotificationDTO dto)
         {
-            await _courseService.CreateNotificationAsync(id, dto);
-            return Ok();
+            var result = await _courseService.CreateNotificationAsync(id, dto);
+            return Ok(result);
         }
 
         // POST: /courses/{id}/marks/{studentId}

@@ -3,6 +3,7 @@ using CampusCourse.Data.DTOs;
 using CampusCourse.Data.Enums;
 using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Models.BaseModel;
+using CampusCourse.Domain.Models.JoinTables;
 using CampusCourse.Domain.Services.Interfaces;
 using CampusCourse.Middleware.Exception;
 using CampusCourse.Security;
@@ -92,7 +93,8 @@ namespace CampusCourse.Domain.Services
                     .ThenInclude(t => t.Teacher)
                 .Include(c => c.StudentCourseMarks)
                     .ThenInclude(sc => sc.Student)
-                .Include(c => c.Notifications)
+                .Include(c => c.CampusCourseNotifications)
+                    .ThenInclude(ccn => ccn.Notification)
                 .FirstOrDefaultAsync(c => c.Id == courseId);
 
             if (course == null)
@@ -119,13 +121,13 @@ namespace CampusCourse.Domain.Services
                     Name = sc.Student.Student.FullName,
                     Email = sc.Student.Student.Email,
                     Status = sc.Status,
-                    MidtermResult = sc.MidtermResult, 
-                    FinalResult = sc.FinalResult 
+                    MidtermResult = sc.MidtermResult,
+                    FinalResult = sc.FinalResult
                 }).ToList(),
-                Notifications = course.Notifications.Select(n => new NotificationDTO
+                Notifications = course.CampusCourseNotifications.Select(ccn => new NotificationDTO
                 {
-                    Text = n.Text,
-                    IsImportant = n.IsImportant
+                    Text = ccn.Notification.Text,
+                    IsImportant = ccn.Notification.IsImportant
                 }).ToList()
             };
         }
@@ -145,7 +147,8 @@ namespace CampusCourse.Domain.Services
                     .ThenInclude(ct => ct.Teacher)
                 .Include(c => c.StudentCourseMarks)
                     .ThenInclude(sc => sc.Student)
-                .Include(c => c.Notifications)
+                .Include(c => c.CampusCourseNotifications) 
+                    .ThenInclude(ccn => ccn.Notification) 
                 .FirstOrDefaultAsync(c => c.Id == courseId);
 
             if (course == null)
@@ -154,13 +157,19 @@ namespace CampusCourse.Domain.Services
             var notification = new Notifications
             {
                 Id = Guid.NewGuid(),
-                CampusCourseId = courseId,
                 Text = dto.Text,
                 IsImportant = dto.IsImportant,
             };
-
-            course.Notifications.Add(notification);
             _dbContext.Notifications.Add(notification);
+
+            var courseNotification = new CampusCourseNotifications
+            {
+                Id = Guid.NewGuid(),
+                CampusCourseId = course.Id,
+                NotificationId = notification.Id
+            };
+            _dbContext.CampusCourseNotifications.Add(courseNotification);
+
             await _dbContext.SaveChangesAsync();
 
 
@@ -188,10 +197,10 @@ namespace CampusCourse.Domain.Services
                     MidtermResult = sc.MidtermResult,
                     FinalResult = sc.FinalResult
                 }).ToList(),
-                Notifications = course.Notifications.Select(n => new NotificationDTO
+                Notifications = course.CampusCourseNotifications.Select(ccn => new NotificationDTO
                 {
-                    Text = n.Text,
-                    IsImportant = n.IsImportant
+                    Text = ccn.Notification.Text,
+                    IsImportant = ccn.Notification.IsImportant
                 }).ToList()
             };
         }

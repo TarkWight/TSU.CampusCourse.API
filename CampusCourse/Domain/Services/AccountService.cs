@@ -28,9 +28,9 @@ namespace CampusCourse.Services
                 throw new BadRequestException("Passwords do not match.");
 
             if (await _userRepository.ExistsByEmailAsync(dto.Email))
-                throw new BadRequestException("UserModel with this email already exists.");
+                throw new BadRequestException("User with this email already exists.");
 
-            var user = new UserModel
+            var user = new User
             {
                 FullName = dto.FullName,
                 BirthDate = dto.BirthDate,
@@ -65,7 +65,7 @@ namespace CampusCourse.Services
         {
             var userId = GetCurrentUserId();
             var user = await _userRepository.GetByIdAsync(userId)
-                        ?? throw new NotFoundException("UserModel not found.");
+                        ?? throw new NotFoundException("User not found.");
 
             return new UserProfileDTO
             {
@@ -79,7 +79,7 @@ namespace CampusCourse.Services
         {
             var userId = GetCurrentUserId();
             var user = await _userRepository.GetByIdAsync(userId)
-                        ?? throw new NotFoundException("UserModel not found.");
+                        ?? throw new NotFoundException("User not found.");
 
             user.FullName = dto.FullName ?? user.FullName;
             user.BirthDate = dto.BirthDate != default ? dto.BirthDate : user.BirthDate;
@@ -98,7 +98,7 @@ namespace CampusCourse.Services
         {
             var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirst("user_id");
             if (userIdClaim == null)
-                throw new UnauthorizedException("UserModel ID not found in token.");
+                throw new UnauthorizedException("User ID not found in token.");
             return Guid.Parse(userIdClaim.Value);
         }
     }

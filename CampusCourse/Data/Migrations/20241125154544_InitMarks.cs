@@ -12,7 +12,7 @@ namespace CampusCourse.Data.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "StudentCourseMark",
+                name: "StudentCourseMarks",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -41,12 +41,12 @@ namespace CampusCourse.Data.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_StudentCourseMark_CampusCourseId",
-                table: "StudentCourseMark",
+                table: "StudentCourseMarks",
                 column: "CampusCourseId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_StudentCourseMark_StudentId",
-                table: "StudentCourseMark",
+                table: "StudentCourseMarks",
                 column: "StudentId");
         }
 
@@ -54,7 +54,7 @@ namespace CampusCourse.Data.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "StudentCourseMark");
+                name: "StudentCourseMarks");
         }
     }
 }

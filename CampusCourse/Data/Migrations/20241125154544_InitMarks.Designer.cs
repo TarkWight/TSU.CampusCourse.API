@@ -67,7 +67,7 @@ namespace CampusCourse.Data.Migrations
                     b.ToTable("CampusCourseTeachers");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourses", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -102,7 +102,7 @@ namespace CampusCourse.Data.Migrations
                     b.ToTable("CampusCourses");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMark", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMarks", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -129,10 +129,10 @@ namespace CampusCourse.Data.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("StudentCourseMark");
+                    b.ToTable("StudentCourseMarks");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.UserModel", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -163,13 +163,13 @@ namespace CampusCourse.Data.Migrations
 
             modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourseStudents", b =>
                 {
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", "CampusCourse")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourses", "CampusCourse")
                         .WithMany("CampusCourseStudents")
                         .HasForeignKey("CampusCourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.UserModel", "Student")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.User", "Student")
                         .WithMany()
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -182,13 +182,13 @@ namespace CampusCourse.Data.Migrations
 
             modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourseTeachers", b =>
                 {
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", "CampusCourse")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourses", "CampusCourse")
                         .WithMany("CampusCourseTeachers")
                         .HasForeignKey("CampusCourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.UserModel", "Teacher")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.User", "Teacher")
                         .WithMany()
                         .HasForeignKey("TeacherId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -199,15 +199,15 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("Teacher");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMark", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.StudentCourseMarks", b =>
                 {
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", "CampusCourse")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.CampusCourses", "CampusCourse")
                         .WithMany("StudentCourseMarks")
                         .HasForeignKey("CampusCourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CampusCourse.Domain.Models.BaseModel.UserModel", "Student")
+                    b.HasOne("CampusCourse.Domain.Models.BaseModel.User", "Student")
                         .WithMany()
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -218,7 +218,7 @@ namespace CampusCourse.Data.Migrations
                     b.Navigation("Student");
                 });
 
-            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCoursesModel", b =>
+            modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourses", b =>
                 {
                     b.Navigation("CampusCourseStudents");
 

@@ -8,12 +8,14 @@ namespace CampusCourse.Data
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
-        public DbSet<UserModel> Users { get; set; }
-        public DbSet<CampusCoursesModel> CampusCourses { get; set; }
+        public DbSet<User> Users { get; set; }
+        public DbSet<CampusCourses> CampusCourses { get; set; }
+        public DbSet<Notifications> Notifications { get; set; }
         public DbSet<CampusCourseStudents> CampusCourseStudents { get; set; }
         public DbSet<CampusCourseTeachers> CampusCourseTeachers { get; set; }
-        public DbSet<StudentCourseMark> StudentCourseMarks { get; set; }
-        public DbSet<Notifications> Notifications { get; set; }
+        public DbSet<CampusCourseNotifications> CampusCourseNotifications { get; set; }
+        public DbSet<StudentCourseMarks> StudentCourseMarks { get; set; }
+        
         
     }
 }

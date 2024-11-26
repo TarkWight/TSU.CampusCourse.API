@@ -12,18 +12,18 @@ namespace CampusCourse.Data.Migrations
         {
             migrationBuilder.DropForeignKey(
                 name: "FK_StudentCourseMark_CampusCourses_CampusCourseId",
-                table: "StudentCourseMark");
+                table: "StudentCourseMarks");
 
             migrationBuilder.DropForeignKey(
                 name: "FK_StudentCourseMark_Users_StudentId",
-                table: "StudentCourseMark");
+                table: "StudentCourseMarks");
 
             migrationBuilder.DropPrimaryKey(
                 name: "PK_StudentCourseMark",
-                table: "StudentCourseMark");
+                table: "StudentCourseMarks");
 
             migrationBuilder.RenameTable(
-                name: "StudentCourseMark",
+                name: "StudentCourseMarks",
                 newName: "StudentCourseMarks");
 
             migrationBuilder.RenameIndex(
@@ -75,26 +75,26 @@ namespace CampusCourse.Data.Migrations
 
             migrationBuilder.RenameTable(
                 name: "StudentCourseMarks",
-                newName: "StudentCourseMark");
+                newName: "StudentCourseMarks");
 
             migrationBuilder.RenameIndex(
                 name: "IX_StudentCourseMarks_StudentId",
-                table: "StudentCourseMark",
+                table: "StudentCourseMarks",
                 newName: "IX_StudentCourseMark_StudentId");
 
             migrationBuilder.RenameIndex(
                 name: "IX_StudentCourseMarks_CampusCourseId",
-                table: "StudentCourseMark",
+                table: "StudentCourseMarks",
                 newName: "IX_StudentCourseMark_CampusCourseId");
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_StudentCourseMark",
-                table: "StudentCourseMark",
+                table: "StudentCourseMarks",
                 column: "Id");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_StudentCourseMark_CampusCourses_CampusCourseId",
-                table: "StudentCourseMark",
+                table: "StudentCourseMarks",
                 column: "CampusCourseId",
                 principalTable: "CampusCourses",
                 principalColumn: "Id",
@@ -102,7 +102,7 @@ namespace CampusCourse.Data.Migrations
 
             migrationBuilder.AddForeignKey(
                 name: "FK_StudentCourseMark_Users_StudentId",
-                table: "StudentCourseMark",
+                table: "StudentCourseMarks",
                 column: "StudentId",
                 principalTable: "Users",
                 principalColumn: "Id",

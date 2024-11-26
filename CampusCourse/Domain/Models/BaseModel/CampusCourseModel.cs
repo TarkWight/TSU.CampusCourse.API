@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CampusCourse.Domain.Models.BaseModel
 {
-    public class CampusCoursesModel
+    public class CampusCourses
     {
         [Key]
         public Guid Id { get; set; }
@@ -27,8 +27,8 @@ namespace CampusCourse.Domain.Models.BaseModel
 
         public List<CampusCourseTeachers> CampusCourseTeachers { get; set; }
 
-        public List<StudentCourseMark> StudentCourseMarks { get; set; }
+        public List<StudentCourseMarks> StudentCourseMarks { get; set; }
 
-        public List<Notifications> Notifications { get; set; }
+        public List<CampusCourseNotifications> CampusCourseNotifications { get; set; }
     }
 }

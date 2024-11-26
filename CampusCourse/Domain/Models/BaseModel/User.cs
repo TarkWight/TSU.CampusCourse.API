@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CampusCourse.Domain.Models.BaseModel
 {
-    public class UserModel
+    public class User
     {
         [Key]
         public Guid Id { get; set; }

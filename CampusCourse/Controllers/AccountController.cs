@@ -70,7 +70,7 @@ namespace CampusCourse.Controllers
         public IActionResult Logout()
         {
             _accountService.LogoutAsync();
-            return Ok(new { Message = "UserModel logged out successfully" });
+            return Ok(new { Message = "User logged out successfully" });
         }
 
         // GET: api/account/profile
