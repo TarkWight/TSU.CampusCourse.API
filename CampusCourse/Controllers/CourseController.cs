@@ -42,8 +42,8 @@ namespace CampusCourse.Controllers
         [HttpPost("{id}/status")]
         public async Task<IActionResult> EditCourseStatus(Guid id, [FromBody] EditCourseStatusDTO dto)
         {
-            await _courseService.EditCourseStatusAsync(id, dto);
-            return Ok();
+            var result = await _courseService.EditCourseStatusAsync(id, dto);
+            return Ok(result);
         }
 
         // POST: /courses/{id}/student-status/{studentId}

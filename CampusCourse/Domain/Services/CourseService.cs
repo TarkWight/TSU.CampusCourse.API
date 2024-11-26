@@ -137,16 +137,33 @@ namespace CampusCourse.Domain.Services
 
             return CreateCourseFullDetailDTO(course);
         }
-        
-        //# In progress
-        Task<GroupCoursesDTO> ICourseService.CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
-        {
-            throw new NotImplementedException();
-        }
 
-        Task ICourseService.DeleteCampusCourseAsync(Guid courseId)
+        //# In progress
+
+        public async Task<CourseFullDetailDTO> EditRequirementsAndAnnotationsAsync(Guid courseId, EditCampusCourseRequirementsAndAnnotationsDTO dto)
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.CampusCourseTeachers)
+                    .ThenInclude(ct => ct.Teacher)
+                .Include(c => c.StudentCourseMarks)
+                    .ThenInclude(sc => sc.Student)
+                .Include(c => c.CampusCourseNotifications)
+                    .ThenInclude(ccn => ccn.Notification)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            course.Requirements = dto.Requirements;
+            course.Annotations = dto.Annotations;
+
+            _dbContext.CampusCourses.Update(course);
+            await _dbContext.SaveChangesAsync();
+
+            return CreateCourseFullDetailDTO(course);
+
         }
 
         Task<CourseFullDetailDTO> ICourseService.EditCampusCourseAsync(Guid courseId, EditCampusCourseDTO dto)
@@ -154,10 +171,7 @@ namespace CampusCourse.Domain.Services
             throw new NotImplementedException();
         }
 
-        Task<CourseFullDetailDTO> ICourseService.EditRequirementsAndAnnotationsAsync(Guid courseId, EditCampusCourseRequirementsAndAnnotationsDTO dto)
-        {
-            throw new NotImplementedException();
-        }
+       
 
         Task<CourseDetailDTO> ICourseService.EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
         {
@@ -181,6 +195,16 @@ namespace CampusCourse.Domain.Services
         }
 
         Task ICourseService.SignUpForCourseAsync(Guid courseId)
+        {
+            throw new NotImplementedException();
+        }
+
+        Task<GroupCoursesDTO> ICourseService.CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
+        {
+            throw new NotImplementedException();
+        }
+
+        Task ICourseService.DeleteCampusCourseAsync(Guid courseId)
         {
             throw new NotImplementedException();
         }
