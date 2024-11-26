@@ -382,6 +382,38 @@ namespace CampusCourse.Domain.Services
             return await GetCourseDetailsAsync(courseId);
         }
 
+        public async Task<List<GroupDTO>> GetTeachingCoursesAsync()
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var teachingCourses = await _dbContext.CampusCourseTeachers
+                .Where(cct => cct.TeacherId == currentUserId)
+                .Select(cct => cct.CampusCourse)
+                .ToListAsync();
+
+            if (teachingCourses == null || !teachingCourses.Any())
+            {
+                return new List<GroupDTO>();
+            }
+
+            var groupIds = teachingCourses.SelectMany(course =>
+               _dbContext.GroupCourses
+                   .Where(gc => gc.CampusCourseId == course.Id)
+                   .Select(gc => gc.GroupId)
+            ).Distinct().ToList();
+
+            var groups = await _dbContext.Groups
+                .Where(g => groupIds.Contains(g.Id))
+                .ToListAsync();
+
+            var groupDTOs = groups.Select(group => new GroupDTO
+            {
+                Id = group.Id,
+                Name = group.Name
+            }).ToList();
+
+            return groupDTOs;
+        }
 
         //# In progress
 
@@ -391,18 +423,12 @@ namespace CampusCourse.Domain.Services
             throw new NotImplementedException();
         }
 
-        Task<List<GroupDTO>> ICourseService.GetTeachingCoursesAsync()
-        {
-            throw new NotImplementedException();
-        }
+       
 
         Task<List<GroupDTO>> ICourseService.GetUserCoursesAsync()
         {
             throw new NotImplementedException();
         }
-
-       
-
 
         Task ICourseService.DeleteCampusCourseAsync(Guid courseId)
         {
