@@ -292,7 +292,63 @@ namespace CampusCourse.Domain.Services
             }
         }
 
+        public async Task<List<GroupCourseDetailDTO>> CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
 
+            var group = await _dbContext.Groups
+                .FirstOrDefaultAsync(g => g.Id == groupId);
+
+            if (group == null)
+            {
+                throw new NotFoundException("Group not found.");
+            }
+
+            var newCourse = new CampusCourses
+            {
+                Id = Guid.NewGuid(),
+                Name = dto.Name,
+                StartYear = dto.StartYear,
+                MaximumStudentsCount = dto.MaximumStudentsCount,
+                StudentsEnrolledCount = 0,
+                StudentsInQueueCount = 0,
+                Status = CourseStatuses.Created,
+                Semester = dto.Semester,
+                Requirements = dto.Requirements,
+                Annotations = dto.Annotations,
+                MainTeacherId = dto.MainTeacherId
+            };
+
+            _dbContext.CampusCourses.Add(newCourse);
+            await _dbContext.SaveChangesAsync();
+
+            var groupCourse = new GroupCourses
+            {
+                GroupId = groupId,
+                CampusCourseId = newCourse.Id
+            };
+
+            _dbContext.GroupCourses.Add(groupCourse);
+            await _dbContext.SaveChangesAsync();
+
+            var groupCourses = await _dbContext.GroupCourses
+                .Where(gc => gc.GroupId == groupId)
+                .Include(gc => gc.CampusCourse)
+                .ToListAsync();
+
+            var courseDTOs = groupCourses.Select(gc => new GroupCourseDetailDTO
+            {
+                Id = gc.CampusCourse.Id,
+                Name = gc.CampusCourse.Name,
+                StartYear = gc.CampusCourse.StartYear,
+                MaximumStudentsCount = gc.CampusCourse.MaximumStudentsCount,
+                RemainingSlotsCount = gc.CampusCourse.MaximumStudentsCount - gc.CampusCourse.StudentsEnrolledCount,
+                CourseStatus = gc.CampusCourse.Status,
+                Semester = gc.CampusCourse.Semester
+            }).ToList();
+
+            return courseDTOs;
+        }
 
         public async Task<CourseFullDetailDTO> EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentStatusDTO dto)
         {
@@ -345,10 +401,8 @@ namespace CampusCourse.Domain.Services
             throw new NotImplementedException();
         }
 
-        Task<List<GroupDTO>> ICourseService.CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
-        {
-            throw new NotImplementedException();
-        }
+       
+
 
         Task ICourseService.DeleteCampusCourseAsync(Guid courseId)
         {
