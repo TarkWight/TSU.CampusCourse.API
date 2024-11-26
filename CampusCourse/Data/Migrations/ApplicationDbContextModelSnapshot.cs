@@ -52,6 +52,15 @@ namespace CampusCourse.Data.Migrations
                     b.Property<int>("StartYear")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StudentsEnrolledCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StudentsInQueueCount")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.ToTable("CampusCourses");

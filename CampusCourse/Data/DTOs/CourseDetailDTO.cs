@@ -13,7 +13,7 @@ namespace CampusCourse.Data.DTOs
         public int StudentsInQueueCount { get; set; }
         public string Requirements { get; set; }
         public string Annotations { get; set; }
-        public CourseStatuses CourseStatus { get; set; }
+        public CourseStatuses Status { get; set; }
         public Semesters Semester { get; set; }
         public List<StudentInfoDTO>? Students { get; set; }
     }

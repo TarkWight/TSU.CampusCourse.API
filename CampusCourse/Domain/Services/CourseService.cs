@@ -1,14 +1,12 @@
 ﻿using CampusCourse.Data;
 using CampusCourse.Data.DTOs;
-using CampusCourse.Data.Enums;
-using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Models.JoinTables;
 using CampusCourse.Domain.Services.Interfaces;
 using CampusCourse.Middleware.Exception;
 using CampusCourse.Security;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
+
 
 namespace CampusCourse.Domain.Services
 {
@@ -56,33 +54,8 @@ namespace CampusCourse.Domain.Services
 
             await _dbContext.SaveChangesAsync();
 
-            return new CourseFullDetailDTO
-            {
-                Id = course.Id,
-                Name = course.Name,
-                StartYear = course.StartYear,
-                Semester = course.Semester,
-                MaximumStudentsCount = course.MaximumStudentsCount,
-                Annotations = course.Annotations,
-                Requirements = course.Requirements,
-                Teachers = course.CampusCourseTeachers.Select(t => new TeacherInfoDTO
-                {
-                    Id = t.Teacher.Id,
-                    Name = t.Teacher.FullName,
-                    Email = t.Teacher.Email
-                }).ToList(),
-                Students = course.StudentCourseMarks.Select(sc => new StudentInfoDTO
-                {
-                    Id = sc.Student.Student.Id,
-                    Name = sc.Student.Student.FullName,
-                    Email = sc.Student.Student.Email,
-                    Status = sc.Status,
-                    MidtermResult = sc.MidtermResult,
-                    FinalResult = sc.FinalResult
-                }).ToList()
-            };
+            return CreateCourseFullDetailDTO(course);
         }
-
 
         public async Task<CourseFullDetailDTO> GetCourseDetailsAsync(Guid courseId)
         {
@@ -100,42 +73,7 @@ namespace CampusCourse.Domain.Services
             if (course == null)
                 throw new NotFoundException($"Course not found.");
 
-            return new CourseFullDetailDTO
-            {
-                Id = course.Id,
-                Name = course.Name,
-                StartYear = course.StartYear,
-                Semester = course.Semester,
-                MaximumStudentsCount = course.MaximumStudentsCount,
-                Annotations = course.Annotations,
-                Requirements = course.Requirements,
-                Teachers = course.CampusCourseTeachers.Select(t => new TeacherInfoDTO
-                {
-                    Id = t.Teacher.Id,
-                    Name = t.Teacher.FullName,
-                    Email = t.Teacher.Email
-                }).ToList(),
-                Students = course.StudentCourseMarks.Select(sc => new StudentInfoDTO
-                {
-                    Id = sc.Student.Student.Id,
-                    Name = sc.Student.Student.FullName,
-                    Email = sc.Student.Student.Email,
-                    Status = sc.Status,
-                    MidtermResult = sc.MidtermResult,
-                    FinalResult = sc.FinalResult
-                }).ToList(),
-                Notifications = course.CampusCourseNotifications.Select(ccn => new NotificationDTO
-                {
-                    Text = ccn.Notification.Text,
-                    IsImportant = ccn.Notification.IsImportant
-                }).ToList()
-            };
-        }
-
-
-        Task<GroupCoursesDTO> ICourseService.CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
-        {
-            throw new NotImplementedException();
+            return CreateCourseFullDetailDTO(course);
         }
 
         public async Task<CourseFullDetailDTO> CreateNotificationAsync(Guid courseId, NotificationDTO dto)
@@ -173,38 +111,38 @@ namespace CampusCourse.Domain.Services
             await _dbContext.SaveChangesAsync();
 
 
-            return new CourseFullDetailDTO
-            {
-                Id = course.Id,
-                Name = course.Name,
-                StartYear = course.StartYear,
-                Semester = course.Semester,
-                MaximumStudentsCount = course.MaximumStudentsCount,
-                Annotations = course.Annotations,
-                Requirements = course.Requirements,
-                Teachers = course.CampusCourseTeachers.Select(t => new TeacherInfoDTO
-                {
-                    Id = t.Teacher.Id,
-                    Name = t.Teacher.FullName,
-                    Email = t.Teacher.Email
-                }).ToList(),
-                Students = course.StudentCourseMarks.Select(sc => new StudentInfoDTO
-                {
-                    Id = sc.Student.Student.Id,
-                    Name = sc.Student.Student.FullName,
-                    Email = sc.Student.Student.Email,
-                    Status = sc.Status,
-                    MidtermResult = sc.MidtermResult,
-                    FinalResult = sc.FinalResult
-                }).ToList(),
-                Notifications = course.CampusCourseNotifications.Select(ccn => new NotificationDTO
-                {
-                    Text = ccn.Notification.Text,
-                    IsImportant = ccn.Notification.IsImportant
-                }).ToList()
-            };
+            return CreateCourseFullDetailDTO(course);
         }
 
+        public async Task<CourseFullDetailDTO> EditCourseStatusAsync(Guid courseId, EditCourseStatusDTO dto)
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.CampusCourseTeachers)
+                    .ThenInclude(ct => ct.Teacher)
+                .Include(c => c.StudentCourseMarks)
+                    .ThenInclude(sc => sc.Student)
+                .Include(c => c.CampusCourseNotifications)
+                    .ThenInclude(ccn => ccn.Notification)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            course.Status = dto.Status;
+
+            _dbContext.CampusCourses.Update(course);
+            await _dbContext.SaveChangesAsync();
+
+            return CreateCourseFullDetailDTO(course);
+        }
+        
+        //# In progress
+        Task<GroupCoursesDTO> ICourseService.CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
+        {
+            throw new NotImplementedException();
+        }
 
         Task ICourseService.DeleteCampusCourseAsync(Guid courseId)
         {
@@ -212,11 +150,6 @@ namespace CampusCourse.Domain.Services
         }
 
         Task<CourseFullDetailDTO> ICourseService.EditCampusCourseAsync(Guid courseId, EditCampusCourseDTO dto)
-        {
-            throw new NotImplementedException();
-        }
-
-        Task ICourseService.EditCourseStatusAsync(Guid courseId, EditCourseStatusDTO dto)
         {
             throw new NotImplementedException();
         }
@@ -250,6 +183,44 @@ namespace CampusCourse.Domain.Services
         Task ICourseService.SignUpForCourseAsync(Guid courseId)
         {
             throw new NotImplementedException();
+        }
+
+        //## HELPFULL
+        private CourseFullDetailDTO CreateCourseFullDetailDTO(CampusCourses course)
+        {
+            return new CourseFullDetailDTO
+            {
+                Id = course.Id,
+                Name = course.Name,
+                StartYear = course.StartYear,
+                Semester = course.Semester,
+                MaximumStudentsCount = course.MaximumStudentsCount,
+                StudentsEnrolledCount = course.StudentsEnrolledCount,
+                StudentsInQueueCount = course.StudentsInQueueCount,
+                Status = course.Status,
+                Annotations = course.Annotations,
+                Requirements = course.Requirements,
+                Teachers = course.CampusCourseTeachers.Select(t => new TeacherInfoDTO
+                {
+                    Id = t.Teacher.Id,
+                    Name = t.Teacher.FullName,
+                    Email = t.Teacher.Email
+                }).ToList(),
+                Students = course.StudentCourseMarks.Select(sc => new StudentInfoDTO
+                {
+                    Id = sc.Student.Student.Id,
+                    Name = sc.Student.Student.FullName,
+                    Email = sc.Student.Student.Email,
+                    Status = sc.Status,
+                    MidtermResult = sc.MidtermResult,
+                    FinalResult = sc.FinalResult
+                }).ToList(),
+                Notifications = course.CampusCourseNotifications.Select(ccn => new NotificationDTO
+                {
+                    Text = ccn.Notification.Text,
+                    IsImportant = ccn.Notification.IsImportant
+                }).ToList()
+            };
         }
     }
 }
