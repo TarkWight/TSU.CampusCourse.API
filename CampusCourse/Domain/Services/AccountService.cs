@@ -5,10 +5,6 @@ using CampusCourse.Security;
 using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Services.Interfaces;
-using CampusCourse.Domain.Models.AuthModels;
-using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json.Linq;
-using Microsoft.AspNetCore.Mvc;
 
 namespace CampusCourse.Services
 {
