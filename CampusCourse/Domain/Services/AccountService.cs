@@ -5,7 +5,6 @@ using CampusCourse.Security;
 using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Services.Interfaces;
-using CampusCourse.Domain.Models.AuthModels;
 
 namespace CampusCourse.Services
 {
@@ -22,7 +21,7 @@ namespace CampusCourse.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public async Task<TokenResponse> RegisterAsync(UserRegisterDTO dto)
+        public async Task<TokenDTO> RegisterAsync(UserRegisterDTO dto)
         {
             if (dto.Password != dto.ConfirmPassword)
                 throw new BadRequestException("Passwords do not match.");
@@ -40,10 +39,10 @@ namespace CampusCourse.Services
 
             await _userRepository.AddAsync(user);
             var token = _tokenService.GenerateToken(user);
-            return new TokenResponse { Token = token };
+            return new TokenDTO { Token = token };
         }
 
-        public async Task<TokenResponse> LoginAsync(UserLoginDTO dto)
+        public async Task<TokenDTO> LoginAsync(UserLoginDTO dto)
         {
             var user = await _userRepository.FindByEmailAsync(dto.Email)
                         ?? throw new BadRequestException("Invalid email or password.");
@@ -52,7 +51,7 @@ namespace CampusCourse.Services
                 throw new BadRequestException("Invalid email or password.");
 
             var token = _tokenService.GenerateToken(user);
-            return new TokenResponse { Token = token };
+            return new TokenDTO { Token = token };
         }
 
         public Task<bool> LogoutAsync()
