@@ -1,5 +1,6 @@
 ﻿using CampusCourse.Data.DTOs;
 using CampusCourse.Middleware.Exception;
+using System.Security.Claims;
 
 namespace CampusCourse.Security
 {
@@ -17,7 +18,7 @@ namespace CampusCourse.Security
             var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirst("user_id");
 
             if (userIdClaim == null)
-                throw new UnauthorizedException("Invalid user ID.");
+                throw new UnauthorizedException("Unauthorized.");
 
             if (!Guid.TryParse(userIdClaim.Value, out var userId))
                 throw new UnauthorizedException("Invalid User ID format.");
@@ -33,6 +34,14 @@ namespace CampusCourse.Security
                 throw new UnauthorizedException("Token is missing.");
 
             return new TokenDTO { Token = token };
+        }
+
+        public void EnsureAdmin()
+        {
+            var roleClaim = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Role);
+
+            if (roleClaim == null || roleClaim.Value != "Admin")
+                throw new ForbiddenException("Access denied. Admin privileges required.");
         }
     }
 }

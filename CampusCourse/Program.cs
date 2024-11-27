@@ -16,19 +16,25 @@ using Microsoft.IdentityModel.Tokens;
 using CampusCourse.Data.Enums;
 using Microsoft.OpenApi.Any;
 using System.Text.Json.Serialization;
+using CampusCourse.Domain.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 //#### Add services to the container.
-builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+builder.Services.AddScoped<IGroupService, GroupService>();
+builder.Services.AddScoped<IGroupRepository, GroupRepository>();
 
 builder.Services.AddScoped<ICourseService, CourseService>();
-builder.Services.AddScoped<IGroupService, GroupService>();
+
+builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddScoped<IReportService, ReportService>();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<IReportService, ReportService>();
+
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<UserContextHelper>();
 //#
