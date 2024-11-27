@@ -5,7 +5,6 @@ using CampusCourse.Security;
 using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Services.Interfaces;
-using CampusCourse.Domain.Models.AuthModels;
 
 namespace CampusCourse.Services
 {
@@ -13,16 +12,16 @@ namespace CampusCourse.Services
     {
         private readonly IUserRepository _userRepository;
         private readonly ITokenService _tokenService;
-        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly UserContextHelper _userContextHelper;
 
-        public AccountService(IUserRepository userRepository, ITokenService tokenService, IHttpContextAccessor httpContextAccessor)
+        public AccountService(IUserRepository userRepository, ITokenService tokenService, UserContextHelper userContextHelper)
         {
             _userRepository = userRepository;
             _tokenService = tokenService;
-            _httpContextAccessor = httpContextAccessor;
+            _userContextHelper = userContextHelper;
         }
 
-        public async Task<TokenResponse> RegisterAsync(UserRegisterDTO dto)
+        public async Task<TokenDTO> RegisterAsync(UserRegisterDTO dto)
         {
             if (dto.Password != dto.ConfirmPassword)
                 throw new BadRequestException("Passwords do not match.");
@@ -40,10 +39,10 @@ namespace CampusCourse.Services
 
             await _userRepository.AddAsync(user);
             var token = _tokenService.GenerateToken(user);
-            return new TokenResponse { Token = token };
+            return new TokenDTO { Token = token };
         }
 
-        public async Task<TokenResponse> LoginAsync(UserLoginDTO dto)
+        public async Task<TokenDTO> LoginAsync(UserLoginDTO dto)
         {
             var user = await _userRepository.FindByEmailAsync(dto.Email)
                         ?? throw new BadRequestException("Invalid email or password.");
@@ -52,18 +51,32 @@ namespace CampusCourse.Services
                 throw new BadRequestException("Invalid email or password.");
 
             var token = _tokenService.GenerateToken(user);
-            return new TokenResponse { Token = token };
+            return new TokenDTO { Token = token };
         }
 
-        public Task<bool> LogoutAsync()
+        public async Task<bool> LogoutAsync()
         {
-            //TODO: добавить поддержку черного списка.
-            return Task.FromResult(true);
+            var token = _userContextHelper.GetTokenFromRequest();
+
+            if (string.IsNullOrEmpty(token.Token))
+                throw new UnauthorizedException("Token is missing.");
+
+            if (await _userRepository.IsBlacklistedAsync(token))
+                throw new BadRequestException("Token is already blacklisted.");
+            
+
+            var response = new TokenDTO
+            {
+                Token = token.Token
+            };
+
+            await _userRepository.AddTokenToBlackListAsync(response);
+            return true;
         }
 
         public async Task<UserProfileDTO> GetProfileAsync()
         {
-            var userId = GetCurrentUserId();
+            var userId = _userContextHelper.GetCurrentUserId();
             var user = await _userRepository.GetByIdAsync(userId)
                         ?? throw new NotFoundException("User not found.");
 
@@ -77,9 +90,21 @@ namespace CampusCourse.Services
 
         public async Task<UserProfileDTO> UpdateProfileAsync(EditUserProfileDTO dto)
         {
-            var userId = GetCurrentUserId();
+            var userId = _userContextHelper.GetCurrentUserId();
             var user = await _userRepository.GetByIdAsync(userId)
                         ?? throw new NotFoundException("User not found.");
+
+            if (dto.BirthDate != default)
+            {
+                if (dto.BirthDate > DateTime.Now)
+                    throw new BadRequestException("Birth date cannot be in the future.");
+
+                var age = DateTime.Now.Year - dto.BirthDate.Year;
+                if (dto.BirthDate > DateTime.Now.AddYears(-age)) age--;
+
+                if (age < 16)
+                    throw new BadRequestException("User must be at least 16 years old.");
+            }
 
             user.FullName = dto.FullName ?? user.FullName;
             user.BirthDate = dto.BirthDate != default ? dto.BirthDate : user.BirthDate;
@@ -94,12 +119,7 @@ namespace CampusCourse.Services
             };
         }
 
-        private Guid GetCurrentUserId()
-        {
-            var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirst("user_id");
-            if (userIdClaim == null)
-                throw new UnauthorizedException("User ID not found in token.");
-            return Guid.Parse(userIdClaim.Value);
-        }
+
+
     }
 }

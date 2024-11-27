@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace CampusCourse.Domain.Models.AuthModels
+namespace CampusCourse.Data.DTOs
 {
-    public class TokenResponse
+    public class TokenDTO
     {
         [MinLength(1)]
         public string Token { get; set; }

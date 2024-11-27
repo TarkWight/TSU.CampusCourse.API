@@ -1,76 +1,95 @@
 ﻿using CampusCourse.Data;
 using CampusCourse.Data.DTOs;
+using CampusCourse.Domain.Models;
 using CampusCourse.Domain.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace CampusCourse.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("account")]
     public class AccountController : ControllerBase
     {
         private readonly IAccountService _accountService;
-        private readonly ApplicationDbContext _db;
 
-        public AccountController(IAccountService accountService, ApplicationDbContext db)
+        public AccountController(IAccountService accountService)
         {
             _accountService = accountService;
-            _db = db;
-        }
-
-        public class Response
-        {
-            public object? Data { get; set; }
         }
 
 
-        // POST: api/account/registration
+        // POST: account/registration
         [HttpPost("registration")]
-        [AllowAnonymous]
+        [SwaggerOperation(Summary = "Register new user",
+                          Description = "Register a new user in the system and return an authentication token.")]
+        [ProducesResponseType(typeof(TokenDTO), 200)]  
+        [ProducesResponseType(typeof(Response), 400)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> Register([FromBody] UserRegisterDTO dto)
         { 
             var token = await _accountService.RegisterAsync(dto);
             return Ok(token);
         }
 
-        // POST: api/account/login
+        // POST: account/login
         [HttpPost("login")]
-        [AllowAnonymous]
+        [SwaggerOperation(Summary = "User login",
+                          Description = "Authenticate a user and return a JWT token.")]
+        [ProducesResponseType(typeof(TokenDTO), 200)]
+        [ProducesResponseType(typeof(Response), 400)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> Login([FromBody] UserLoginDTO dto)
         {
             var token = await _accountService.LoginAsync(dto);
             return Ok(token);
         }
 
-        // POST: api/account/logout
+        // POST: account/logout
         [HttpPost("logout")]
-        [Authorize]
-        public IActionResult Logout()
+        [SwaggerOperation(Summary = "AddTokenToBlackList the current user",
+                  Description = "AddTokenToBlackList the current user and invalidate their session.")]
+        [ProducesResponseType(200)]
+        [ProducesResponseType(typeof(Response), 401)]
+        [ProducesResponseType(typeof(Response), 500)]
+        public async Task<IActionResult> Logout()
         {
-            _accountService.LogoutAsync();
-            return Ok(new { Message = "User logged out successfully" });
+            var result = await _accountService.LogoutAsync();
+            return Ok(result);
         }
 
-        // GET: api/account/profile
+
+        // GET: account/profile
         [HttpGet("profile")]
-        [Authorize]
+        [SwaggerOperation(Summary = "Get user profile",
+                          Description = "Retrieve the current user's profile information.")]
+        [ProducesResponseType(typeof(UserProfileDTO), 200)]
+        [ProducesResponseType(typeof(Response), 401)]
+        [ProducesResponseType(typeof(Response), 404)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> GetProfile()
         {
             var profile = await _accountService.GetProfileAsync();
             return Ok(profile);
         }
 
-        // PUT: api/account/profile
+        // PUT: account/profile
         [HttpPut("profile")]
-        [Authorize]
+        [SwaggerOperation(Summary = "Update user profile",
+                          Description = "Update the current user's profile information.")]
+        [ProducesResponseType(typeof(UserProfileDTO), 200)]
+        [ProducesResponseType(typeof(Response), 400)]
+        [ProducesResponseType(typeof(Response), 401)]
+        [ProducesResponseType(typeof(Response), 404)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> UpdateProfile([FromBody] EditUserProfileDTO dto)
         {
-            await _accountService.UpdateProfileAsync(dto);
-            return Ok(new { Message = "Profile updated successfully" });
+            var profile = await _accountService.UpdateProfileAsync(dto);
+            return Ok(profile);
         }
     }
 }

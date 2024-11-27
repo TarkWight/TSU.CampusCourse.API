@@ -1,4 +1,6 @@
-﻿using CampusCourse.Domain.Models.BaseModel;
+﻿using CampusCourse.Data.DTOs;
+using CampusCourse.Domain.Models.BaseModel;
+using Microsoft.EntityFrameworkCore;
 
 namespace CampusCourse.Data.Repositories.Interfaces
 {
@@ -8,6 +10,8 @@ namespace CampusCourse.Data.Repositories.Interfaces
         Task<User?> FindByEmailAsync(string email);
         Task<User?> GetByIdAsync(Guid userId);
         Task AddAsync(User user);
+        Task AddTokenToBlackListAsync(TokenDTO dto);
+        Task<bool> IsBlacklistedAsync(TokenDTO dto);
         Task UpdateAsync(User user);
     }
 }
