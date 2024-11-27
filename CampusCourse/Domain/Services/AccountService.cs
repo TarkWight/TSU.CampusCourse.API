@@ -74,8 +74,6 @@ namespace CampusCourse.Services
             return true;
         }
 
-
-
         public async Task<UserProfileDTO> GetProfileAsync()
         {
             var userId = _userContextHelper.GetCurrentUserId();
