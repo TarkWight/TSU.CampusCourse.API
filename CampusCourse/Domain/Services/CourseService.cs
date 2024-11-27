@@ -483,18 +483,61 @@ namespace CampusCourse.Domain.Services
             return courseDTOs;
         }
 
-
-        //# In progress
-
-        Task<CourseDetailDTO> ICourseService.EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
+        public async Task<CourseDetailDTO> EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.StudentCourseMarks)
+                    .ThenInclude(sc => sc.Student)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            var studentMark = course.StudentCourseMarks
+                .FirstOrDefault(sm => sm.StudentId == studentId);
+
+            if (studentMark == null)
+                throw new NotFoundException("Student mark not found for the specified course.");
+
+            switch (dto.MarkType)
+            {
+                case MarkType.Midterm:
+                    studentMark.MidtermResult = dto.Mark;
+                    break;
+                case MarkType.Final:
+                    studentMark.FinalResult = dto.Mark;
+                    break;
+                default:
+                    throw new BadRequestException("Incorrect mark type");
+            }
+
+            _dbContext.StudentCourseMarks.Update(studentMark);
+            await _dbContext.SaveChangesAsync();
+
+            return new CourseDetailDTO
+            {
+                Id = course.Id,
+                Name = course.Name,
+                StartYear = course.StartYear,
+                MaximumStudentsCount = course.MaximumStudentsCount,
+                StudentsEnrolledCount = course.StudentsEnrolledCount,
+                StudentsInQueueCount = course.StudentsInQueueCount,
+                Requirements = course.Requirements,
+                Annotations = course.Annotations,
+                Status = course.Status,
+                Semester = course.Semester,
+                Students = course.StudentCourseMarks.Select(sm => new StudentInfoDTO
+                {
+                    Id = sm.StudentId,
+                    Name = sm.Student.FullName,
+                    Email = sm.Student.Email,
+                    MidtermResult = sm.MidtermResult,
+                    FinalResult = sm.FinalResult,
+                }).ToList()
+            };
         }
-
-       
-
-
-        
 
     }
 }
