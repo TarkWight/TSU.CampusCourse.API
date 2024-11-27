@@ -28,7 +28,7 @@ builder.Services.AddScoped<IGroupService, GroupService>();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IUserService, UserService>();
-
+builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<UserContextHelper>();
 //#
