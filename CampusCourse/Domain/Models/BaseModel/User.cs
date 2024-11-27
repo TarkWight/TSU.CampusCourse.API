@@ -7,7 +7,7 @@ namespace CampusCourse.Domain.Models.BaseModel
     {
         [Key]
         public Guid Id { get; set; }
-        public UserRole Role { get; set; }
+        public UserRole Role { get; set; } = UserRole.RegularUser;
 
         public string Email { get; set; }
 
