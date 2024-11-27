@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using CampusCourse.Security;
+using System.ComponentModel.DataAnnotations;
 
 namespace CampusCourse.Data.DTOs
 {
@@ -10,7 +11,8 @@ namespace CampusCourse.Data.DTOs
         [EmailAddress]
         [MinLength(1)]
         public string Email { get; set; }
-
+        [Required]
+        [BirthDateValidation]
         public DateTime BirthDate { get; set; }
     }
 }

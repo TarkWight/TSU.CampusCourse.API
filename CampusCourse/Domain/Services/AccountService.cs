@@ -96,6 +96,18 @@ namespace CampusCourse.Services
             var user = await _userRepository.GetByIdAsync(userId)
                         ?? throw new NotFoundException("User not found.");
 
+            if (dto.BirthDate != default)
+            {
+                if (dto.BirthDate > DateTime.Now)
+                    throw new BadRequestException("Birth date cannot be in the future.");
+
+                var age = DateTime.Now.Year - dto.BirthDate.Year;
+                if (dto.BirthDate > DateTime.Now.AddYears(-age)) age--;
+
+                if (age < 16)
+                    throw new BadRequestException("User must be at least 16 years old.");
+            }
+
             user.FullName = dto.FullName ?? user.FullName;
             user.BirthDate = dto.BirthDate != default ? dto.BirthDate : user.BirthDate;
 
@@ -109,6 +121,7 @@ namespace CampusCourse.Services
             };
         }
 
-        
+
+
     }
 }

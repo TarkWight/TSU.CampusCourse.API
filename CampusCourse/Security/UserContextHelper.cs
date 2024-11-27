@@ -17,7 +17,7 @@ namespace CampusCourse.Security
             var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirst("user_id");
 
             if (userIdClaim == null)
-                throw new UnauthorizedException("User ID not found in token.");
+                throw new UnauthorizedException("Invalid user ID.");
 
             if (!Guid.TryParse(userIdClaim.Value, out var userId))
                 throw new UnauthorizedException("Invalid User ID format.");

@@ -31,7 +31,6 @@ namespace CampusCourse.Security
                     return new ValidationResult(errorMessage);
             }
 
-            // TODO: - проверить, что работает без сбоев
             return ValidationResult.Success!;
         }
     }

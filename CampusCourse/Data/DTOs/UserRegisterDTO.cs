@@ -8,6 +8,8 @@ namespace CampusCourse.Data.DTOs
         [MinLength(1)]
         public string FullName { get; set; }
 
+        [Required]
+        [BirthDateValidation]
         public DateTime BirthDate { get; set; }
 
         [Required]
