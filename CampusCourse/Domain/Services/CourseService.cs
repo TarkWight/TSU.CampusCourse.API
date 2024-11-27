@@ -391,6 +391,7 @@ namespace CampusCourse.Domain.Services
             return await GetCourseDetailsAsync(courseId);
         }
 
+        //TODO: Исправить возвращаемый тип на GroupCourseDetailDTO
         public async Task<List<GroupDTO>> GetTeachingCoursesAsync()
         {
             var currentUserId = _userContextHelper.GetCurrentUserId();
@@ -454,9 +455,46 @@ namespace CampusCourse.Domain.Services
             await _dbContext.SaveChangesAsync();
         }
 
+        public async Task<List<GroupCourseDetailDTO>> GetUserCoursesAsync()
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            // Получаем курсы, где пользователь является студентом
+            var studentCourses = await _dbContext.CampusCourseStudents
+                .Where(cs => cs.StudentId == currentUserId)
+                .Select(cs => cs.CampusCourse)
+                .ToListAsync();
+
+            // Получаем курсы, где пользователь является преподавателем
+            var teacherCourses = await _dbContext.CampusCourseTeachers
+                .Where(ct => ct.TeacherId == currentUserId)
+                .Select(ct => ct.CampusCourse)
+                .ToListAsync();
+
+            // Объединяем курсы, исключая дубли
+            var allCourses = studentCourses
+                .Concat(teacherCourses)
+                .Distinct()
+                .ToList();
+
+            // Преобразуем курсы в DTO
+            var courseDTOs = allCourses.Select(course => new GroupCourseDetailDTO
+            {
+                Id = course.Id,
+                Name = course.Name,
+                StartYear = course.StartYear,
+                MaximumStudentsCount = course.MaximumStudentsCount,
+                RemainingSlotsCount = course.MaximumStudentsCount - course.StudentsEnrolledCount,
+                CourseStatus = course.Status,
+                Semester = course.Semester
+            }).ToList();
+
+            return courseDTOs;
+        }
+
+
         //# In progress
 
-        //TODO: Вернуться после групп
         Task<CourseDetailDTO> ICourseService.EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
         {
             throw new NotImplementedException();
@@ -464,10 +502,6 @@ namespace CampusCourse.Domain.Services
 
        
 
-        Task<List<GroupDTO>> ICourseService.GetUserCoursesAsync()
-        {
-            throw new NotImplementedException();
-        }
 
         
 
