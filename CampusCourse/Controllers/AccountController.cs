@@ -51,16 +51,17 @@ namespace CampusCourse.Controllers
 
         // POST: account/logout
         [HttpPost("logout")]
-        [SwaggerOperation(Summary = "Logout the current user",
-                          Description = "Logout the current user and invalidate their session.")]
+        [SwaggerOperation(Summary = "AddTokenToBlackList the current user",
+                  Description = "AddTokenToBlackList the current user and invalidate their session.")]
         [ProducesResponseType(200)]
         [ProducesResponseType(typeof(Response), 401)]
         [ProducesResponseType(typeof(Response), 500)]
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
-            _accountService.LogoutAsync();
-            return Ok(new { Message = "User logged out successfully" });
+            var result = await _accountService.LogoutAsync();
+            return Ok(result);
         }
+
 
         // GET: account/profile
         [HttpGet("profile")]
@@ -87,8 +88,8 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> UpdateProfile([FromBody] EditUserProfileDTO dto)
         {
-            await _accountService.UpdateProfileAsync(dto);
-            return Ok(new { Message = "Profile updated successfully" });
+            var profile = await _accountService.UpdateProfileAsync(dto);
+            return Ok(profile);
         }
     }
 }

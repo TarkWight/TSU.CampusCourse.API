@@ -5,6 +5,10 @@ using CampusCourse.Security;
 using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Domain.Models.AuthModels;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json.Linq;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CampusCourse.Services
 {
@@ -12,13 +16,13 @@ namespace CampusCourse.Services
     {
         private readonly IUserRepository _userRepository;
         private readonly ITokenService _tokenService;
-        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly UserContextHelper _userContextHelper;
 
-        public AccountService(IUserRepository userRepository, ITokenService tokenService, IHttpContextAccessor httpContextAccessor)
+        public AccountService(IUserRepository userRepository, ITokenService tokenService, UserContextHelper userContextHelper)
         {
             _userRepository = userRepository;
             _tokenService = tokenService;
-            _httpContextAccessor = httpContextAccessor;
+            _userContextHelper = userContextHelper;
         }
 
         public async Task<TokenDTO> RegisterAsync(UserRegisterDTO dto)
@@ -54,15 +58,31 @@ namespace CampusCourse.Services
             return new TokenDTO { Token = token };
         }
 
-        public Task<bool> LogoutAsync()
+        public async Task<bool> LogoutAsync()
         {
-            //TODO: добавить поддержку черного списка.
-            return Task.FromResult(true);
+            var token = _userContextHelper.GetTokenFromRequest();
+
+            if (string.IsNullOrEmpty(token.Token))
+                throw new UnauthorizedException("Token is missing.");
+
+            if (await _userRepository.IsBlacklistedAsync(token))
+                throw new BadRequestException("Token is already blacklisted.");
+            
+
+            var response = new TokenDTO
+            {
+                Token = token.Token
+            };
+
+            await _userRepository.AddTokenToBlackListAsync(response);
+            return true;
         }
+
+
 
         public async Task<UserProfileDTO> GetProfileAsync()
         {
-            var userId = GetCurrentUserId();
+            var userId = _userContextHelper.GetCurrentUserId();
             var user = await _userRepository.GetByIdAsync(userId)
                         ?? throw new NotFoundException("User not found.");
 
@@ -76,7 +96,7 @@ namespace CampusCourse.Services
 
         public async Task<UserProfileDTO> UpdateProfileAsync(EditUserProfileDTO dto)
         {
-            var userId = GetCurrentUserId();
+            var userId = _userContextHelper.GetCurrentUserId();
             var user = await _userRepository.GetByIdAsync(userId)
                         ?? throw new NotFoundException("User not found.");
 
@@ -93,12 +113,6 @@ namespace CampusCourse.Services
             };
         }
 
-        private Guid GetCurrentUserId()
-        {
-            var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirst("user_id");
-            if (userIdClaim == null)
-                throw new UnauthorizedException("User ID not found in token.");
-            return Guid.Parse(userIdClaim.Value);
-        }
+        
     }
 }

@@ -1,4 +1,5 @@
-﻿using CampusCourse.Middleware.Exception;
+﻿using CampusCourse.Data.DTOs;
+using CampusCourse.Middleware.Exception;
 
 namespace CampusCourse.Security
 {
@@ -22,6 +23,16 @@ namespace CampusCourse.Security
                 throw new UnauthorizedException("Invalid User ID format.");
 
             return userId;
+        }
+
+        public TokenDTO GetTokenFromRequest()
+        {
+            var token = _httpContextAccessor.HttpContext?.Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
+
+            if (string.IsNullOrEmpty(token))
+                throw new UnauthorizedException("Token is missing.");
+
+            return new TokenDTO { Token = token };
         }
     }
 }
