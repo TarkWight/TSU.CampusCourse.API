@@ -28,24 +28,6 @@ namespace CampusCourse.Controllers
         }
 
 
-
-
-
-
-        [HttpGet("test")]
-        [AllowAnonymous]
-        public async Task<IActionResult> Test()
-        {
-            var temp = _db.CampusCourses.Include(x => x.CampusCourseStudents).Select(x => new { 
-                Name = x.Name,
-                User = x.CampusCourseStudents.First(),
-                Year = x.StartYear
-            });
-            
-            //await _accountService.RegisterAsync(dto);
-            return Ok(new Response { Data = temp});
-        }
-
         // POST: api/account/registration
         [HttpPost("registration")]
         [AllowAnonymous]
