@@ -391,8 +391,7 @@ namespace CampusCourse.Domain.Services
             return await GetCourseDetailsAsync(courseId);
         }
 
-        //TODO: Исправить возвращаемый тип на GroupCourseDetailDTO
-        public async Task<List<GroupDTO>> GetTeachingCoursesAsync()
+        public async Task<List<GroupCourseDetailDTO>> GetTeachingCoursesAsync()
         {
             var currentUserId = _userContextHelper.GetCurrentUserId();
 
@@ -401,29 +400,25 @@ namespace CampusCourse.Domain.Services
                 .Select(cct => cct.CampusCourse)
                 .ToListAsync();
 
-            if (teachingCourses == null || !teachingCourses.Any())
+            if (!teachingCourses.Any())
             {
-                return new List<GroupDTO>();
+                return new List<GroupCourseDetailDTO>();
             }
 
-            var groupIds = teachingCourses.SelectMany(course =>
-               _dbContext.GroupCourses
-                   .Where(gc => gc.CampusCourseId == course.Id)
-                   .Select(gc => gc.GroupId)
-            ).Distinct().ToList();
-
-            var groups = await _dbContext.Groups
-                .Where(g => groupIds.Contains(g.Id))
-                .ToListAsync();
-
-            var groupDTOs = groups.Select(group => new GroupDTO
+            var courseDTOs = teachingCourses.Select(course => new GroupCourseDetailDTO
             {
-                Id = group.Id,
-                Name = group.Name
+                Id = course.Id,
+                Name = course.Name,
+                StartYear = course.StartYear,
+                MaximumStudentsCount = course.MaximumStudentsCount,
+                RemainingSlotsCount = course.MaximumStudentsCount - course.StudentsEnrolledCount,
+                CourseStatus = course.Status,
+                Semester = course.Semester
             }).ToList();
 
-            return groupDTOs;
+            return courseDTOs;
         }
+
 
         public async Task DeleteCampusCourseAsync(Guid courseId)
         {
@@ -459,25 +454,21 @@ namespace CampusCourse.Domain.Services
         {
             var currentUserId = _userContextHelper.GetCurrentUserId();
 
-            // Получаем курсы, где пользователь является студентом
             var studentCourses = await _dbContext.CampusCourseStudents
                 .Where(cs => cs.StudentId == currentUserId)
                 .Select(cs => cs.CampusCourse)
                 .ToListAsync();
 
-            // Получаем курсы, где пользователь является преподавателем
             var teacherCourses = await _dbContext.CampusCourseTeachers
                 .Where(ct => ct.TeacherId == currentUserId)
                 .Select(ct => ct.CampusCourse)
                 .ToListAsync();
 
-            // Объединяем курсы, исключая дубли
             var allCourses = studentCourses
                 .Concat(teacherCourses)
                 .Distinct()
                 .ToList();
 
-            // Преобразуем курсы в DTO
             var courseDTOs = allCourses.Select(course => new GroupCourseDetailDTO
             {
                 Id = course.Id,

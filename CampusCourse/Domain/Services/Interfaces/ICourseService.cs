@@ -17,6 +17,6 @@ namespace CampusCourse.Domain.Services.Interfaces
         Task DeleteCampusCourseAsync(Guid courseId);
         Task<CourseFullDetailDTO> AddTeacherToCourseAsync(Guid courseId, AddTeacherToCourseDTO dto);
         Task<List<GroupCourseDetailDTO>> GetUserCoursesAsync();
-        Task<List<GroupDTO>> GetTeachingCoursesAsync();
+        Task<List<GroupCourseDetailDTO>> GetTeachingCoursesAsync();
     }
 }
