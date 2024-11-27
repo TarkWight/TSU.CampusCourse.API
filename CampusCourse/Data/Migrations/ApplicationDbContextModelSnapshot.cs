@@ -22,6 +22,16 @@ namespace CampusCourse.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CampusCourse.Domain.Models.AuthModels.TokenModel", b =>
+                {
+                    b.Property<string>("Token")
+                        .HasColumnType("text");
+
+                    b.HasKey("Token");
+
+                    b.ToTable("BlacklistedTokens");
+                });
+
             modelBuilder.Entity("CampusCourse.Domain.Models.BaseModel.CampusCourses", b =>
                 {
                     b.Property<Guid>("Id")
