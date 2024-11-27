@@ -73,7 +73,7 @@ namespace CampusCourse.Controllers
 
         // POST: /groups/{groupId}
         [HttpPost("/groups/{groupId}")]
-        public async Task<ActionResult<GroupCoursesDTO>> CreateCourseForGroup(Guid groupId, [FromBody] CreateCampusCourseDTO dto)
+        public async Task<ActionResult<List<GroupDTO>>> CreateCourseForGroup(Guid groupId, [FromBody] CreateCampusCourseDTO dto)
         {
             var result = await _courseService.CreateCourseForGroupAsync(groupId, dto);
             return Ok(result);
@@ -113,7 +113,7 @@ namespace CampusCourse.Controllers
 
         // GET: /courses/my
         [HttpGet("my")]
-        public async Task<ActionResult<GroupCoursesDTO>> GetMyCourses()
+        public async Task<ActionResult<List<GroupCourseDetailDTO>>> GetMyCourses()
         {
             var result = await _courseService.GetUserCoursesAsync();
             return Ok(result);
@@ -121,7 +121,7 @@ namespace CampusCourse.Controllers
 
         // GET: /courses/teaching
         [HttpGet("teaching")]
-        public async Task<ActionResult<GroupCoursesDTO>> GetTeachingCourses()
+        public async Task<ActionResult<List<GroupCourseDetailDTO>>> GetTeachingCourses()
         {
             var result = await _courseService.GetTeachingCoursesAsync();
             return Ok(result);

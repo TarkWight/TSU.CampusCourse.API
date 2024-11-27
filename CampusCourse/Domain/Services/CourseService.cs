@@ -292,10 +292,77 @@ namespace CampusCourse.Domain.Services
             }
         }
 
+        public async Task<List<GroupCourseDetailDTO>> CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
 
+            var group = await _dbContext.Groups
+                .FirstOrDefaultAsync(g => g.Id == groupId);
+
+            if (group == null)
+            {
+                throw new NotFoundException("Group not found.");
+            }
+
+            var newCourse = new CampusCourses
+            {
+                Id = Guid.NewGuid(),
+                Name = dto.Name,
+                StartYear = dto.StartYear,
+                MaximumStudentsCount = dto.MaximumStudentsCount,
+                StudentsEnrolledCount = 0,
+                StudentsInQueueCount = 0,
+                Status = CourseStatuses.Created,
+                Semester = dto.Semester,
+                Requirements = dto.Requirements,
+                Annotations = dto.Annotations,
+                MainTeacherId = dto.MainTeacherId
+            };
+
+            _dbContext.CampusCourses.Add(newCourse);
+            await _dbContext.SaveChangesAsync();
+
+            var mainTeacherCourseRelation = new CampusCourseTeachers
+            {
+                CampusCourseId = newCourse.Id,
+                TeacherId = dto.MainTeacherId
+            };
+
+            _dbContext.CampusCourseTeachers.Add(mainTeacherCourseRelation);
+            await _dbContext.SaveChangesAsync();
+
+            var groupCourse = new GroupCourses
+            {
+                GroupId = groupId,
+                CampusCourseId = newCourse.Id
+            };
+
+            _dbContext.GroupCourses.Add(groupCourse);
+            await _dbContext.SaveChangesAsync();
+
+            var groupCourses = await _dbContext.GroupCourses
+                .Where(gc => gc.GroupId == groupId)
+                .Include(gc => gc.CampusCourse)
+                .ToListAsync();
+
+            var courseDTOs = groupCourses.Select(gc => new GroupCourseDetailDTO
+            {
+                Id = gc.CampusCourse.Id,
+                Name = gc.CampusCourse.Name,
+                StartYear = gc.CampusCourse.StartYear,
+                MaximumStudentsCount = gc.CampusCourse.MaximumStudentsCount,
+                RemainingSlotsCount = gc.CampusCourse.MaximumStudentsCount - gc.CampusCourse.StudentsEnrolledCount,
+                CourseStatus = gc.CampusCourse.Status,
+                Semester = gc.CampusCourse.Semester
+            }).ToList();
+
+            return courseDTOs;
+        }
 
         public async Task<CourseFullDetailDTO> EditStudentStatusAsync(Guid courseId, Guid studentId, EditCourseStudentStatusDTO dto)
         {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
             var course = await _dbContext.CampusCourses
                 .Include(c => c.StudentCourseMarks)
                 .FirstOrDefaultAsync(c => c.Id == courseId);
@@ -324,33 +391,152 @@ namespace CampusCourse.Domain.Services
             return await GetCourseDetailsAsync(courseId);
         }
 
-
-        //# In progress
-
-        //TODO: Вернуться после групп
-        Task<CourseDetailDTO> ICourseService.EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
+        public async Task<List<GroupCourseDetailDTO>> GetTeachingCoursesAsync()
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var teachingCourses = await _dbContext.CampusCourseTeachers
+                .Where(cct => cct.TeacherId == currentUserId)
+                .Select(cct => cct.CampusCourse)
+                .ToListAsync();
+
+            if (!teachingCourses.Any())
+            {
+                return new List<GroupCourseDetailDTO>();
+            }
+
+            var courseDTOs = teachingCourses.Select(course => new GroupCourseDetailDTO
+            {
+                Id = course.Id,
+                Name = course.Name,
+                StartYear = course.StartYear,
+                MaximumStudentsCount = course.MaximumStudentsCount,
+                RemainingSlotsCount = course.MaximumStudentsCount - course.StudentsEnrolledCount,
+                CourseStatus = course.Status,
+                Semester = course.Semester
+            }).ToList();
+
+            return courseDTOs;
         }
 
-        Task<GroupCoursesDTO> ICourseService.GetTeachingCoursesAsync()
+
+        public async Task DeleteCampusCourseAsync(Guid courseId)
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.CampusCourseStudents) 
+                .Include(c => c.CampusCourseTeachers)
+                .Include(c => c.StudentCourseMarks)
+                .Include(c => c.CampusCourseNotifications)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            _dbContext.CampusCourseStudents.RemoveRange(course.CampusCourseStudents);
+            _dbContext.CampusCourseTeachers.RemoveRange(course.CampusCourseTeachers);
+            _dbContext.StudentCourseMarks.RemoveRange(course.StudentCourseMarks);
+            _dbContext.CampusCourseNotifications.RemoveRange(course.CampusCourseNotifications);
+
+            var groupCourses = await _dbContext.GroupCourses
+                .Where(gc => gc.CampusCourseId == courseId)
+                .ToListAsync();
+
+            _dbContext.GroupCourses.RemoveRange(groupCourses);
+
+            _dbContext.CampusCourses.Remove(course);
+
+            await _dbContext.SaveChangesAsync();
         }
 
-        Task<GroupCoursesDTO> ICourseService.GetUserCoursesAsync()
+        public async Task<List<GroupCourseDetailDTO>> GetUserCoursesAsync()
         {
-            throw new NotImplementedException();
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var studentCourses = await _dbContext.CampusCourseStudents
+                .Where(cs => cs.StudentId == currentUserId)
+                .Select(cs => cs.CampusCourse)
+                .ToListAsync();
+
+            var teacherCourses = await _dbContext.CampusCourseTeachers
+                .Where(ct => ct.TeacherId == currentUserId)
+                .Select(ct => ct.CampusCourse)
+                .ToListAsync();
+
+            var allCourses = studentCourses
+                .Concat(teacherCourses)
+                .Distinct()
+                .ToList();
+
+            var courseDTOs = allCourses.Select(course => new GroupCourseDetailDTO
+            {
+                Id = course.Id,
+                Name = course.Name,
+                StartYear = course.StartYear,
+                MaximumStudentsCount = course.MaximumStudentsCount,
+                RemainingSlotsCount = course.MaximumStudentsCount - course.StudentsEnrolledCount,
+                CourseStatus = course.Status,
+                Semester = course.Semester
+            }).ToList();
+
+            return courseDTOs;
         }
 
-        Task<GroupCoursesDTO> ICourseService.CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
+        public async Task<CourseDetailDTO> EditStudentMarkAsync(Guid courseId, Guid studentId, EditCourseStudentMarkDTO dto)
         {
-            throw new NotImplementedException();
-        }
+            var currentUserId = _userContextHelper.GetCurrentUserId();
 
-        Task ICourseService.DeleteCampusCourseAsync(Guid courseId)
-        {
-            throw new NotImplementedException();
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.StudentCourseMarks)
+                    .ThenInclude(sc => sc.Student)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            var studentMark = course.StudentCourseMarks
+                .FirstOrDefault(sm => sm.StudentId == studentId);
+
+            if (studentMark == null)
+                throw new NotFoundException("Student mark not found for the specified course.");
+
+            switch (dto.MarkType)
+            {
+                case MarkType.Midterm:
+                    studentMark.MidtermResult = dto.Mark;
+                    break;
+                case MarkType.Final:
+                    studentMark.FinalResult = dto.Mark;
+                    break;
+                default:
+                    throw new BadRequestException("Incorrect mark type");
+            }
+
+            _dbContext.StudentCourseMarks.Update(studentMark);
+            await _dbContext.SaveChangesAsync();
+
+            return new CourseDetailDTO
+            {
+                Id = course.Id,
+                Name = course.Name,
+                StartYear = course.StartYear,
+                MaximumStudentsCount = course.MaximumStudentsCount,
+                StudentsEnrolledCount = course.StudentsEnrolledCount,
+                StudentsInQueueCount = course.StudentsInQueueCount,
+                Requirements = course.Requirements,
+                Annotations = course.Annotations,
+                Status = course.Status,
+                Semester = course.Semester,
+                Students = course.StudentCourseMarks.Select(sm => new StudentInfoDTO
+                {
+                    Id = sm.StudentId,
+                    Name = sm.Student.FullName,
+                    Email = sm.Student.Email,
+                    MidtermResult = sm.MidtermResult,
+                    FinalResult = sm.FinalResult,
+                }).ToList()
+            };
         }
 
     }
