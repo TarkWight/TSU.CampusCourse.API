@@ -1,17 +1,13 @@
 ﻿using CampusCourse.Data;
 using CampusCourse.Data.DTOs;
-using CampusCourse.Data.Repositories.Interfaces;
 using CampusCourse.Domain.Models;
+using CampusCourse.Domain.Models.AuthModels;
 using CampusCourse.Domain.Models.BaseModel;
-using CampusCourse.Domain.Services.Interfaces;
 using CampusCourse.Middleware.Exception;
 using CampusCourse.Security;
 using CampusCourse.Security.Token;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using Newtonsoft.Json.Linq;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace CampusCourse.Controllers
@@ -20,15 +16,19 @@ namespace CampusCourse.Controllers
     [Route("account")]
     public class AccountController : ControllerBase
     {
-        private readonly IUserRepository _userRepository;
         private readonly ITokenService _tokenService;
         private readonly UserContextHelper _userContextHelper;
+        private readonly ApplicationDbContext _dbContext;
 
-        public AccountController(IUserRepository userRepository, ITokenService tokenService, UserContextHelper userContextHelper)
+        public AccountController(
+            ITokenService tokenService,
+            UserContextHelper userContextHelper,
+            ApplicationDbContext dbContext
+            )
         {
-            _userRepository = userRepository;
             _tokenService = tokenService;
             _userContextHelper = userContextHelper;
+            _dbContext = dbContext;
         }
 
 
@@ -36,7 +36,7 @@ namespace CampusCourse.Controllers
         [HttpPost("registration")]
         [SwaggerOperation(Summary = "Register new user",
                           Description = "Register a new user in the system and return an authentication token.")]
-        [ProducesResponseType(typeof(TokenDTO), 200)]  
+        [ProducesResponseType(typeof(TokenDTO), 200)]
         [ProducesResponseType(typeof(Response), 400)]
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> Register([FromBody] UserRegisterDTO dto)
@@ -44,7 +44,7 @@ namespace CampusCourse.Controllers
             if (dto.Password != dto.ConfirmPassword)
                 throw new BadRequestException("Passwords do not match.");
 
-            if (await _userRepository.ExistsByEmailAsync(dto.Email))
+            if (await _dbContext.Users.AnyAsync(u => u.Email == dto.Email))
                 throw new BadRequestException("User with this email already exists.");
 
             var user = new User
@@ -55,7 +55,9 @@ namespace CampusCourse.Controllers
                 Password = HashingHelper.HashPassword(dto.Password)
             };
 
-            await _userRepository.AddAsync(user);
+            _dbContext.Users.Add(user);
+            await _dbContext.SaveChangesAsync();
+
             var token = _tokenService.GenerateToken(user);
             return Ok(token);
         }
@@ -69,11 +71,11 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> Login([FromBody] UserLoginDTO dto)
         {
-            var user = await _userRepository.FindByEmailAsync(dto.Email)
-                        ?? throw new BadRequestException("Invalid email or password.");
+            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == dto.Email)
+                        ?? throw new BadRequestException("Invalid email.");
 
             if (!HashingHelper.VerifyPassword(dto.Password, user.Password))
-                throw new BadRequestException("Invalid email or password.");
+                throw new BadRequestException("Invalid password.");
 
             var token = _tokenService.GenerateToken(user);
             return Ok(token);
@@ -88,21 +90,28 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> Logout()
         {
-            var token = _userContextHelper.GetTokenFromRequest();
+            var tokenDto = _userContextHelper.GetTokenFromRequest();
 
-            if (string.IsNullOrEmpty(token.Token))
+            if (string.IsNullOrEmpty(tokenDto.Token))
                 throw new UnauthorizedException("Token is missing.");
 
-            if (await _userRepository.IsBlacklistedAsync(token))
+            if (await _dbContext.BlacklistedTokens.AnyAsync(t => t.Token == tokenDto.Token))
                 throw new BadRequestException("Token is already blacklisted.");
 
 
             var response = new TokenDTO
             {
-                Token = token.Token
+                Token = tokenDto.Token
             };
 
-            await _userRepository.AddTokenToBlackListAsync(response);
+            var blackToken = new TokenModel
+            {
+                Token = tokenDto.Token,
+            };
+
+            await _dbContext.BlacklistedTokens.AddAsync(blackToken);
+            await _dbContext.SaveChangesAsync();
+
             return Ok(); //TODO: Решить, отправлять ли true\false
         }
 
@@ -118,7 +127,7 @@ namespace CampusCourse.Controllers
         public async Task<IActionResult> GetProfile()
         {
             var userId = _userContextHelper.GetCurrentUserId();
-            var user = await _userRepository.GetByIdAsync(userId)
+            var user = await GetUserByIdAsync(userId)
                         ?? throw new NotFoundException("User not found.");
             var result = new UserProfileDTO
             {
@@ -142,7 +151,7 @@ namespace CampusCourse.Controllers
         public async Task<IActionResult> UpdateProfile([FromBody] EditUserProfileDTO dto)
         {
             var userId = _userContextHelper.GetCurrentUserId();
-            var user = await _userRepository.GetByIdAsync(userId)
+            var user = await GetUserByIdAsync(userId)
                         ?? throw new NotFoundException("User not found.");
 
             if (dto.BirthDate != default)
@@ -160,7 +169,8 @@ namespace CampusCourse.Controllers
             user.FullName = dto.FullName ?? user.FullName;
             user.BirthDate = dto.BirthDate != default ? dto.BirthDate : user.BirthDate;
 
-            await _userRepository.UpdateAsync(user);
+            _dbContext.Users.Update(user);
+            await _dbContext.SaveChangesAsync();
 
             var profile = new UserProfileDTO
             {
@@ -170,6 +180,12 @@ namespace CampusCourse.Controllers
             };
 
             return Ok(profile);
+        }
+
+
+        private async Task<User?> GetUserByIdAsync(Guid userId)
+        {
+            return await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
         }
     }
 }
