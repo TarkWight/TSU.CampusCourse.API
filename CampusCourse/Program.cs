@@ -1,6 +1,4 @@
 using CampusCourse.Data;
-using CampusCourse.Data.Repositories.Interfaces;
-using CampusCourse.Data.Repositories;
 using CampusCourse.Middleware;
 using CampusCourse.Security.Token;
 using CampusCourse.Services;
@@ -16,14 +14,10 @@ using Microsoft.IdentityModel.Tokens;
 using CampusCourse.Data.Enums;
 using Microsoft.OpenApi.Any;
 using System.Text.Json.Serialization;
-using CampusCourse.Domain.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 //#### Add services to the container.
-
-builder.Services.AddScoped<IGroupRepository, GroupRepository>();
-
 builder.Services.AddScoped<ICourseService, CourseService>();
 
 builder.Services.AddScoped<IUserService, UserService>();
