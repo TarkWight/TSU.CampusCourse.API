@@ -1,14 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using CampusCourse.Data.DTOs;
+using CampusCourse.Domain.Models;
 using CampusCourse.Domain.Services.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace CampusCourse.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("user")]
     [ApiController]
     public class UsersController : ControllerBase
     {
         private readonly IUserService _userService;
-
         public UsersController(IUserService userService)
         {
             _userService = userService;
@@ -16,18 +18,28 @@ namespace CampusCourse.Controllers
 
         // GET /users
         [HttpGet]
+        [SwaggerOperation(Summary = "Get all users",
+                          Description = "Retrieve a list of all users in the system.")]
+        [ProducesResponseType(typeof(List<UserDTO>), 200)]
+        [ProducesResponseType(typeof(Response), 400)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> GetAllUsers()
         {
-            var users = await _userService.GetAllUsersAsync();
-            return Ok(users);
+            return Ok(await _userService.GetAllUsersAsync());
         }
 
-        // GET /roles
+        // GET /users/roles
         [HttpGet("roles")]
+        [SwaggerOperation(Summary = "Get current user roles",
+                          Description = "Retrieve roles and permissions of the currently authenticated user.")]
+        [ProducesResponseType(typeof(UserRolesDTO), 200)]
+        [ProducesResponseType(typeof(Response), 400)]
+        [ProducesResponseType(typeof(Response), 404)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> GetCurrentUserRoles()
         {
-            var roles = await _userService.GetUserRolesAsync();
-            return Ok(roles);
+
+            return Ok(await _userService.GetUserRolesAsync());
         }
     }
 }

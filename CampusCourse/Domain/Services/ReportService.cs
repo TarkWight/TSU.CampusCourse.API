@@ -11,75 +11,52 @@ namespace CampusCourse.Domain.Services
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly UserContextHelper _userContextHelper;
+
         public ReportService(ApplicationDbContext dbContext, UserContextHelper userContextHelper)
         {
             _dbContext = dbContext;
             _userContextHelper = userContextHelper;
         }
 
-        public async Task<List<TeacherReportDTO>> GetReportAsync(
-             Semesters? semester = null,
-             List<Guid>? campusGroupIds = null,
-             bool sortBySemester = false,
-             bool sortByGroups = false)
+        public async Task<List<TeacherReportDTO>> GetReportAsync(Semesters? semester = null, List<Guid>? campusGroupIds = null, bool sortBySemester = false, bool sortByGroups = false)
         {
-            //var currentUserId = _userContextHelper.GetCurrentUserId();
+            _userContextHelper.IsCurrentUserAdmin();
 
-            var query = from c in _dbContext.CampusCourses
-                        join gc in _dbContext.GroupCourses on c.Id equals gc.CampusCourseId
-                        join g in _dbContext.Groups on gc.GroupId equals g.Id
-                        join t in _dbContext.Users on c.MainTeacherId equals t.Id
-                        where c.MainTeacherId != null
-                        select new { Course = c, Group = g, Teacher = t };
-
-            if (semester.HasValue)
-            {
-                query = query.Where(q => q.Course.Semester == semester.Value);
-            }
-
-            if (campusGroupIds != null && campusGroupIds.Any())
-            {
-                query = query.Where(q => campusGroupIds.Contains(q.Group.Id));
-            }
-
-            var reportData = await query
-                .GroupBy(q => q.Teacher)
-                .Select(group => new TeacherReportDTO
+            var query = _dbContext.CampusCourses
+                .Where(c => c.MainTeacherId != null)
+                .Where(c => !semester.HasValue || c.Semester == semester.Value)
+                .Join(_dbContext.GroupCourses, c => c.Id, gc => gc.CampusCourseId, (c, gc) => new { c, gc.GroupId })
+                .Join(_dbContext.Groups, cg => cg.GroupId, g => g.Id, (cg, g) => new { cg.c, Group = g })
+                .Join(_dbContext.Users, cgg => cgg.c.MainTeacherId, t => t.Id, (cgg, t) => new { cgg.c, cgg.Group, Teacher = t })
+                .Where(cgg => campusGroupIds == null || !campusGroupIds.Any() || campusGroupIds.Contains(cgg.Group.Id))
+                .Select(cgg => new
                 {
-                    FullName = group.Key.FullName,
-                    Id = group.Key.Id,
-                    CampusGroupReports = group.GroupBy(g => g.Group)
-                        .Select(g => new CampusGroupReportDTO
-                        {
-                            Name = g.Key.Name,
-                            Id = g.Key.Id,
-                            AveragePassed = g.SelectMany(gc => gc.Course.StudentCourseMarks)
-                                             .Count(sm => sm.FinalResult == StudentMarks.Passed) / (double)g.Count(),
-                            AverageFailed = g.SelectMany(gc => gc.Course.StudentCourseMarks)
-                                             .Count(sm => sm.FinalResult == StudentMarks.Failed) / (double)g.Count()
-                        }).ToList()
+                    TeacherId = cgg.Teacher.Id,
+                    TeacherName = cgg.Teacher.FullName,
+                    GroupId = cgg.Group.Id,
+                    GroupName = cgg.Group.Name,
+                    PassedCount = cgg.c.StudentCourseMarks.Count(sm => sm.FinalResult == StudentMarks.Passed),
+                    FailedCount = cgg.c.StudentCourseMarks.Count(sm => sm.FinalResult == StudentMarks.Failed),
+                    TotalCount = cgg.c.StudentCourseMarks.Count()
                 })
-                .ToListAsync();
+                .GroupBy(x => new { x.TeacherId, x.TeacherName })
+                .Select(g => new TeacherReportDTO
+                {
+                    Id = g.Key.TeacherId,
+                    FullName = g.Key.TeacherName,
+                    CampusGroupReports = g.Select(x => new CampusGroupReportDTO
+                    {
+                        Id = x.GroupId,
+                        Name = x.GroupName,
+                        AveragePassed = x.PassedCount,
+                        AverageFailed = x.FailedCount
+                    }).ToList()
+                })
+                .OrderBy(x => x.FullName);
 
-            if (sortBySemester && sortByGroups)
-            {
-                reportData = reportData.OrderBy(r => semester).ThenBy(r => r.CampusGroupReports.Select(c => c.Name)).ToList();
-            }
-            else if (sortBySemester)
-            {
-                reportData = reportData.OrderBy(r => semester).ToList();
-            }
-            else if (sortByGroups)
-            {
-                reportData = reportData.OrderBy(r => r.CampusGroupReports.Select(c => c.Name)).ToList();
-            }
-            else
-            {
-                reportData = reportData.OrderBy(r => r.FullName).ToList();
-            }
-
-            return reportData;
+            return await query.ToListAsync();
         }
+
 
 
     }

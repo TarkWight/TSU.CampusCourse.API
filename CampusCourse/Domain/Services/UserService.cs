@@ -6,7 +6,7 @@ using CampusCourse.Middleware.Exception;
 using CampusCourse.Security;
 using Microsoft.EntityFrameworkCore;
 
-namespace CampusCourse.Services
+namespace CampusCourse.Domain.Services
 {
     public class UserService : IUserService
     {
@@ -19,17 +19,16 @@ namespace CampusCourse.Services
             _userContextHelper = userContextHelper;
         }
 
+
         public async Task<List<UserDTO>> GetAllUsersAsync()
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
-
-
             return await _dbContext.Users
                 .Select(user => new UserDTO
                 {
                     Id = user.Id,
                     FullName = user.FullName
-                }).ToListAsync();
+                })
+                .ToListAsync();
         }
 
         public async Task<UserRolesDTO> GetUserRolesAsync()
@@ -39,7 +38,6 @@ namespace CampusCourse.Services
             var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == currentUserId);
             if (user == null)
                 throw new NotFoundException("User not found.");
-            
 
             var isTeacher = await _dbContext.CampusCourseTeachers.AnyAsync(t => t.TeacherId == currentUserId);
             var isStudent = await _dbContext.CampusCourseStudents.AnyAsync(s => s.StudentId == currentUserId);
@@ -50,7 +48,7 @@ namespace CampusCourse.Services
                 IsTeacher = isTeacher,
                 IsStudent = isStudent
             };
-        }
 
+        }
     }
 }

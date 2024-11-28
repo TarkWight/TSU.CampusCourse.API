@@ -1,40 +1,26 @@
 using CampusCourse.Data;
-using CampusCourse.Data.Repositories.Interfaces;
-using CampusCourse.Data.Repositories;
-using CampusCourse.Middleware;
-using CampusCourse.Security.Token;
-using CampusCourse.Services;
-using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Data.Enums;
 using CampusCourse.Domain.Services;
+using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Middleware;
 using CampusCourse.Security;
-
-using Microsoft.OpenApi.Models;
-using Swashbuckle.AspNetCore.SwaggerGen;
+using CampusCourse.Security.Token;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using CampusCourse.Data.Enums;
 using Microsoft.OpenApi.Any;
+using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
-using CampusCourse.Domain.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
 //#### Add services to the container.
-builder.Services.AddScoped<IAccountService, AccountService>();
-builder.Services.AddScoped<IUserRepository, UserRepository>();
-
-builder.Services.AddScoped<IGroupService, GroupService>();
-builder.Services.AddScoped<IGroupRepository, GroupRepository>();
-
-builder.Services.AddScoped<ICourseService, CourseService>();
-
-builder.Services.AddScoped<IUserService, UserService>();
-
-builder.Services.AddScoped<IReportService, ReportService>();
-
 builder.Services.AddScoped<ITokenService, TokenService>();
-
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<ICourseService, CourseService>();
+builder.Services.AddScoped<IGroupService, GroupService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<UserContextHelper>();
 //#

@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using CampusCourse.Domain.Models.BaseModel;
+﻿using CampusCourse.Domain.Models.BaseModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace CampusCourse.Domain.Models.JoinTables
 {

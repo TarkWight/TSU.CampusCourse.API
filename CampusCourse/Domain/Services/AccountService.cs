@@ -1,22 +1,24 @@
-﻿using CampusCourse.Data.DTOs;
-using CampusCourse.Middleware.Exception;
-using CampusCourse.Security.Token;
-using CampusCourse.Security;
-using CampusCourse.Data.Repositories.Interfaces;
+﻿using CampusCourse.Data;
+using CampusCourse.Data.DTOs;
+using CampusCourse.Domain.Models.AuthModels;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Middleware.Exception;
+using CampusCourse.Security;
+using CampusCourse.Security.Token;
+using Microsoft.EntityFrameworkCore;
 
-namespace CampusCourse.Services
+namespace CampusCourse.Domain.Services
 {
     public class AccountService : IAccountService
     {
-        private readonly IUserRepository _userRepository;
+        private readonly ApplicationDbContext _dbContext;
         private readonly ITokenService _tokenService;
         private readonly UserContextHelper _userContextHelper;
 
-        public AccountService(IUserRepository userRepository, ITokenService tokenService, UserContextHelper userContextHelper)
+        public AccountService(ITokenService tokenService, UserContextHelper userContextHelper, ApplicationDbContext dbContext)
         {
-            _userRepository = userRepository;
+            _dbContext = dbContext;
             _tokenService = tokenService;
             _userContextHelper = userContextHelper;
         }
@@ -26,7 +28,7 @@ namespace CampusCourse.Services
             if (dto.Password != dto.ConfirmPassword)
                 throw new BadRequestException("Passwords do not match.");
 
-            if (await _userRepository.ExistsByEmailAsync(dto.Email))
+            if (await _dbContext.Users.AnyAsync(u => u.Email == dto.Email))
                 throw new BadRequestException("User with this email already exists.");
 
             var user = new User
@@ -37,47 +39,54 @@ namespace CampusCourse.Services
                 Password = HashingHelper.HashPassword(dto.Password)
             };
 
-            await _userRepository.AddAsync(user);
+            _dbContext.Users.Add(user);
+            await _dbContext.SaveChangesAsync();
+
             var token = _tokenService.GenerateToken(user);
             return new TokenDTO { Token = token };
         }
 
         public async Task<TokenDTO> LoginAsync(UserLoginDTO dto)
         {
-            var user = await _userRepository.FindByEmailAsync(dto.Email)
-                        ?? throw new BadRequestException("Invalid email or password.");
+            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == dto.Email)
+                        ?? throw new BadRequestException("Invalid email.");
 
             if (!HashingHelper.VerifyPassword(dto.Password, user.Password))
-                throw new BadRequestException("Invalid email or password.");
+                throw new BadRequestException("Invalid password.");
 
             var token = _tokenService.GenerateToken(user);
             return new TokenDTO { Token = token };
         }
 
-        public async Task<bool> LogoutAsync()
+        public async Task LogoutAsync()
         {
-            var token = _userContextHelper.GetTokenFromRequest();
+            var tokenDto = _userContextHelper.GetTokenFromRequest();
 
-            if (string.IsNullOrEmpty(token.Token))
+            if (string.IsNullOrEmpty(tokenDto.Token))
                 throw new UnauthorizedException("Token is missing.");
 
-            if (await _userRepository.IsBlacklistedAsync(token))
+            if (await _dbContext.BlacklistedTokens.AnyAsync(t => t.Token == tokenDto.Token))
                 throw new BadRequestException("Token is already blacklisted.");
-            
+
 
             var response = new TokenDTO
             {
-                Token = token.Token
+                Token = tokenDto.Token
             };
 
-            await _userRepository.AddTokenToBlackListAsync(response);
-            return true;
+            var blackToken = new TokenModel
+            {
+                Token = tokenDto.Token,
+            };
+
+            await _dbContext.BlacklistedTokens.AddAsync(blackToken);
+            await _dbContext.SaveChangesAsync();
         }
 
         public async Task<UserProfileDTO> GetProfileAsync()
         {
             var userId = _userContextHelper.GetCurrentUserId();
-            var user = await _userRepository.GetByIdAsync(userId)
+            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
                         ?? throw new NotFoundException("User not found.");
 
             return new UserProfileDTO
@@ -91,7 +100,7 @@ namespace CampusCourse.Services
         public async Task<UserProfileDTO> UpdateProfileAsync(EditUserProfileDTO dto)
         {
             var userId = _userContextHelper.GetCurrentUserId();
-            var user = await _userRepository.GetByIdAsync(userId)
+            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
                         ?? throw new NotFoundException("User not found.");
 
             if (dto.BirthDate != default)
@@ -109,7 +118,8 @@ namespace CampusCourse.Services
             user.FullName = dto.FullName ?? user.FullName;
             user.BirthDate = dto.BirthDate != default ? dto.BirthDate : user.BirthDate;
 
-            await _userRepository.UpdateAsync(user);
+            _dbContext.Users.Update(user);
+            await _dbContext.SaveChangesAsync();
 
             return new UserProfileDTO
             {
@@ -118,8 +128,5 @@ namespace CampusCourse.Services
                 BirthDate = user.BirthDate
             };
         }
-
-
-
     }
 }

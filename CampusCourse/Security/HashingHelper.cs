@@ -29,7 +29,7 @@ namespace CampusCourse.Security
                 var parts = storedHash.Split(':');
                 if (parts.Length != 4)
                     throw new FormatException("Некорректный формат хранимого хеша.");
-                
+
                 int iterations = int.Parse(parts[0]);
                 int saltSize = int.Parse(parts[1]);
                 byte[] salt = Convert.FromBase64String(parts[2]);

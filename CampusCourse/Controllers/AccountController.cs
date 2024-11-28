@@ -1,12 +1,7 @@
-﻿using CampusCourse.Data;
-using CampusCourse.Data.DTOs;
+﻿using CampusCourse.Data.DTOs;
 using CampusCourse.Domain.Models;
 using CampusCourse.Domain.Services.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using Newtonsoft.Json.Linq;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace CampusCourse.Controllers
@@ -16,27 +11,23 @@ namespace CampusCourse.Controllers
     public class AccountController : ControllerBase
     {
         private readonly IAccountService _accountService;
-
         public AccountController(IAccountService accountService)
         {
             _accountService = accountService;
         }
 
 
-        // POST: account/registration
         [HttpPost("registration")]
         [SwaggerOperation(Summary = "Register new user",
                           Description = "Register a new user in the system and return an authentication token.")]
-        [ProducesResponseType(typeof(TokenDTO), 200)]  
+        [ProducesResponseType(typeof(TokenDTO), 200)]
         [ProducesResponseType(typeof(Response), 400)]
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> Register([FromBody] UserRegisterDTO dto)
-        { 
-            var token = await _accountService.RegisterAsync(dto);
-            return Ok(token);
+        {
+            return Ok(await _accountService.RegisterAsync(dto));
         }
 
-        // POST: account/login
         [HttpPost("login")]
         [SwaggerOperation(Summary = "User login",
                           Description = "Authenticate a user and return a JWT token.")]
@@ -45,11 +36,9 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> Login([FromBody] UserLoginDTO dto)
         {
-            var token = await _accountService.LoginAsync(dto);
-            return Ok(token);
+            return Ok(await _accountService.LoginAsync(dto));
         }
 
-        // POST: account/logout
         [HttpPost("logout")]
         [SwaggerOperation(Summary = "AddTokenToBlackList the current user",
                   Description = "AddTokenToBlackList the current user and invalidate their session.")]
@@ -58,12 +47,11 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> Logout()
         {
-            var result = await _accountService.LogoutAsync();
-            return Ok(result);
+            await _accountService.LogoutAsync();
+            return Ok(); //TODO: Решить, отправлять ли true\false
         }
 
 
-        // GET: account/profile
         [HttpGet("profile")]
         [SwaggerOperation(Summary = "Get user profile",
                           Description = "Retrieve the current user's profile information.")]
@@ -73,11 +61,9 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> GetProfile()
         {
-            var profile = await _accountService.GetProfileAsync();
-            return Ok(profile);
+            return Ok(await _accountService.GetProfileAsync());
         }
 
-        // PUT: account/profile
         [HttpPut("profile")]
         [SwaggerOperation(Summary = "Update user profile",
                           Description = "Update the current user's profile information.")]
@@ -88,8 +74,9 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> UpdateProfile([FromBody] EditUserProfileDTO dto)
         {
-            var profile = await _accountService.UpdateProfileAsync(dto);
-            return Ok(profile);
+
+
+            return Ok(await _accountService.UpdateProfileAsync(dto));
         }
     }
 }
