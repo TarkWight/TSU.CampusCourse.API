@@ -16,6 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 //#### Add services to the container.
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<UserContextHelper>();

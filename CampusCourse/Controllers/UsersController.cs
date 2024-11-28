@@ -2,6 +2,7 @@
 using CampusCourse.Data.DTOs;
 using CampusCourse.Data.Enums;
 using CampusCourse.Domain.Models;
+using CampusCourse.Domain.Services.Interfaces;
 using CampusCourse.Middleware.Exception;
 using CampusCourse.Security;
 using Microsoft.AspNetCore.Mvc;
@@ -14,13 +15,10 @@ namespace CampusCourse.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-        private readonly ApplicationDbContext _dbContext;
-        private readonly UserContextHelper _userContextHelper;
-
-        public UsersController(ApplicationDbContext dbContext, UserContextHelper userContextHelper)
+        private readonly IUserService _userService;
+        public UsersController(IUserService userService)
         {
-            _dbContext = dbContext;
-            _userContextHelper = userContextHelper;
+            _userService = userService;
         }
 
         // GET /users
@@ -32,17 +30,7 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> GetAllUsers()
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
-
-            var users = await _dbContext.Users
-                .Select(user => new UserDTO
-                {
-                    Id = user.Id,
-                    FullName = user.FullName
-                })
-                .ToListAsync();
-
-            return Ok(users);
+            return Ok(await _userService.GetAllUsersAsync());
         }
 
         // GET /users/roles
@@ -55,23 +43,8 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> GetCurrentUserRoles()
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
-
-            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == currentUserId);
-            if (user == null)
-                throw new NotFoundException("User not found.");
-
-            var isTeacher = await _dbContext.CampusCourseTeachers.AnyAsync(t => t.TeacherId == currentUserId);
-            var isStudent = await _dbContext.CampusCourseStudents.AnyAsync(s => s.StudentId == currentUserId);
-
-            var roles = new UserRolesDTO
-            {
-                IsAdmin = user.Role == UserRole.Admin,
-                IsTeacher = isTeacher,
-                IsStudent = isStudent
-            };
-
-            return Ok(roles);
+           
+            return Ok(await _userService.GetUserRolesAsync());
         }
     }
 }
