@@ -15,9 +15,6 @@ using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
 //#### Add services to the container.
-builder.Services.AddScoped<ICourseService, CourseService>();
-
-
 builder.Services.AddScoped<IReportService, ReportService>();
 
 builder.Services.AddScoped<ITokenService, TokenService>();
