@@ -22,6 +22,7 @@ namespace CampusCourse.Controllers
         [HttpGet("teacher-report")]
         [Authorize]
         [SwaggerOperation(Summary = "Generate a report of teachers based on selected filters.")]
+        [Authorize]
         [ProducesResponseType(typeof(List<TeacherReportDTO>), 200)]
         [ProducesResponseType(typeof(Response), 400)]
         [ProducesResponseType(typeof(Response), 403)]

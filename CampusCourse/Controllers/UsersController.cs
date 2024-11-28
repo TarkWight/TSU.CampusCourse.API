@@ -1,6 +1,7 @@
 ﻿using CampusCourse.Data.DTOs;
 using CampusCourse.Domain.Models;
 using CampusCourse.Domain.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -20,6 +21,7 @@ namespace CampusCourse.Controllers
         [HttpGet]
         [SwaggerOperation(Summary = "Get all users",
                           Description = "Retrieve a list of all users in the system.")]
+        [Authorize]
         [ProducesResponseType(typeof(List<UserDTO>), 200)]
         [ProducesResponseType(typeof(Response), 400)]
         [ProducesResponseType(typeof(Response), 500)]
@@ -32,6 +34,7 @@ namespace CampusCourse.Controllers
         [HttpGet("roles")]
         [SwaggerOperation(Summary = "Get current user roles",
                           Description = "Retrieve roles and permissions of the currently authenticated user.")]
+        [Authorize]
         [ProducesResponseType(typeof(UserRolesDTO), 200)]
         [ProducesResponseType(typeof(Response), 400)]
         [ProducesResponseType(typeof(Response), 404)]

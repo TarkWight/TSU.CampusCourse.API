@@ -1,6 +1,7 @@
 ﻿using CampusCourse.Data.DTOs;
 using CampusCourse.Domain.Models;
 using CampusCourse.Domain.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -42,6 +43,7 @@ namespace CampusCourse.Controllers
         [HttpPost("logout")]
         [SwaggerOperation(Summary = "AddTokenToBlackList the current user",
                   Description = "AddTokenToBlackList the current user and invalidate their session.")]
+        [Authorize]
         [ProducesResponseType(200)]
         [ProducesResponseType(typeof(Response), 401)]
         [ProducesResponseType(typeof(Response), 500)]
@@ -55,6 +57,7 @@ namespace CampusCourse.Controllers
         [HttpGet("profile")]
         [SwaggerOperation(Summary = "Get user profile",
                           Description = "Retrieve the current user's profile information.")]
+        [Authorize]
         [ProducesResponseType(typeof(UserProfileDTO), 200)]
         [ProducesResponseType(typeof(Response), 401)]
         [ProducesResponseType(typeof(Response), 404)]
@@ -67,6 +70,7 @@ namespace CampusCourse.Controllers
         [HttpPut("profile")]
         [SwaggerOperation(Summary = "Update user profile",
                           Description = "Update the current user's profile information.")]
+        [Authorize]
         [ProducesResponseType(typeof(UserProfileDTO), 200)]
         [ProducesResponseType(typeof(Response), 400)]
         [ProducesResponseType(typeof(Response), 401)]
