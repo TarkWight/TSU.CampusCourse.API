@@ -419,9 +419,9 @@ namespace CampusCourse.Controllers
         [HttpPost("{id}/teachers")]
         [SwaggerOperation(Summary = "Assign a teacher to a course",
                   Description = "Adds a teacher to the specified course if they are not already assigned.")]
-        [ProducesResponseType(200, Type = typeof(CourseFullDetailDTO))]
-        [ProducesResponseType(404, Type = typeof(string))]
-        [ProducesResponseType(409, Type = typeof(string))]
+        [ProducesResponseType(typeof(CourseFullDetailDTO), 200)]
+        [ProducesResponseType(typeof(Response), 404)]
+        [ProducesResponseType(typeof(Response), 409)]
         public async Task<ActionResult<CourseFullDetailDTO>> AddTeacherToCourse(Guid id, [FromBody] AddTeacherToCourseDTO dto)
         {
             var currentUserId = _userContextHelper.GetCurrentUserId();
@@ -462,7 +462,7 @@ namespace CampusCourse.Controllers
         [HttpGet("my")]
         [SwaggerOperation(Summary = "Get courses assigned to the current user (either as student or teacher)")]
         [ProducesResponseType(200, Type = typeof(List<GroupCourseDetailDTO>))]
-        [ProducesResponseType(404, Type = typeof(string))]
+        [ProducesResponseType(typeof(Response), 404)]
         public async Task<ActionResult<List<GroupCourseDetailDTO>>> GetMyCourses()
         {
             var currentUserId = _userContextHelper.GetCurrentUserId();
@@ -497,8 +497,8 @@ namespace CampusCourse.Controllers
 
         [HttpGet("teaching")]
         [SwaggerOperation(Summary = "Get courses where the current user is teaching")]
-        [ProducesResponseType(200, Type = typeof(List<GroupCourseDetailDTO>))]
-        [ProducesResponseType(404, Type = typeof(string))]
+        [ProducesResponseType(typeof(List<GroupCourseDetailDTO>), 200)]
+        [ProducesResponseType(typeof(Response), 404)]
         public async Task<ActionResult<List<GroupCourseDetailDTO>>> GetTeachingCourses()
         {
             var currentUserId = _userContextHelper.GetCurrentUserId();
