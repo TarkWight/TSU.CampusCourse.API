@@ -48,14 +48,15 @@ namespace CampusCourse.Domain.Services
                     {
                         Id = x.GroupId,
                         Name = x.GroupName,
-                        AveragePassed = x.TotalCount > 0 ? (x.PassedCount * 100) / x.TotalCount : 0,
-                        AverageFailed = x.TotalCount > 0 ? (x.FailedCount * 100) / x.TotalCount : 0
+                        AveragePassed = x.PassedCount,
+                        AverageFailed = x.FailedCount
                     }).ToList()
                 })
                 .OrderBy(x => x.FullName);
 
             return await query.ToListAsync();
         }
+
 
 
     }
