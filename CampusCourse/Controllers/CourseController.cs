@@ -595,7 +595,7 @@ namespace CampusCourse.Controllers
             var course = await query.FirstOrDefaultAsync(c => c.Id == id);
             if (course == null)
                 throw new NotFoundException("Course not found.");
-            
+
             return course;
         }
     }

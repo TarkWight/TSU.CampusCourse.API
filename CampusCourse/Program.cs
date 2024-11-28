@@ -1,7 +1,5 @@
 using CampusCourse.Data;
 using CampusCourse.Data.Enums;
-using CampusCourse.Domain.Services;
-using CampusCourse.Domain.Services.Interfaces;
 using CampusCourse.Middleware;
 using CampusCourse.Security;
 using CampusCourse.Security.Token;
@@ -15,10 +13,7 @@ using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
 //#### Add services to the container.
-builder.Services.AddScoped<IReportService, ReportService>();
-
 builder.Services.AddScoped<ITokenService, TokenService>();
-
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<UserContextHelper>();
 //#
