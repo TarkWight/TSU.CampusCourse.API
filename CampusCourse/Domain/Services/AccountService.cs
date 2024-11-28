@@ -1,12 +1,12 @@
-﻿using CampusCourse.Data.DTOs;
-using CampusCourse.Domain.Services.Interfaces;
-using CampusCourse.Security.Token;
-using CampusCourse.Security;
-using CampusCourse.Domain.Models.BaseModel;
-using CampusCourse.Middleware.Exception;
-using Microsoft.EntityFrameworkCore;
-using CampusCourse.Data;
+﻿using CampusCourse.Data;
+using CampusCourse.Data.DTOs;
 using CampusCourse.Domain.Models.AuthModels;
+using CampusCourse.Domain.Models.BaseModel;
+using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Middleware.Exception;
+using CampusCourse.Security;
+using CampusCourse.Security.Token;
+using Microsoft.EntityFrameworkCore;
 
 namespace CampusCourse.Domain.Services
 {

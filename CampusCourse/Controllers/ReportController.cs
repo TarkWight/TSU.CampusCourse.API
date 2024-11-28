@@ -1,10 +1,9 @@
-﻿using CampusCourse.Data;
-using CampusCourse.Data.DTOs.Report;
+﻿using CampusCourse.Data.DTOs.Report;
 using CampusCourse.Data.Enums;
 using CampusCourse.Domain.Models;
+using CampusCourse.Domain.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace CampusCourse.Controllers
@@ -13,11 +12,11 @@ namespace CampusCourse.Controllers
     [Route("api/[controller]")]
     public class ReportController : ControllerBase
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IReportService _reportService;
 
-        public ReportController(ApplicationDbContext dbContext)
+        public ReportController(IReportService reportService)
         {
-            _dbContext = dbContext;
+            _reportService = reportService;
         }
 
         [HttpGet("teacher-report")]
@@ -33,39 +32,7 @@ namespace CampusCourse.Controllers
             [FromQuery] bool sortBySemester = false,
             [FromQuery] bool sortByGroups = false)
         {
-
-
-            var query = _dbContext.CampusCourses
-                .Where(c => c.MainTeacherId != null)
-                .Where(c => !semester.HasValue || c.Semester == semester.Value)
-                .Join(_dbContext.GroupCourses, c => c.Id, gc => gc.CampusCourseId, (c, gc) => new { c, gc.GroupId })
-                .Join(_dbContext.Groups, cg => cg.GroupId, g => g.Id, (cg, g) => new { cg.c, Group = g })
-                .Join(_dbContext.Users, cgg => cgg.c.MainTeacherId, t => t.Id, (cgg, t) => new { cgg.c, cgg.Group, Teacher = t })
-                .Where(cgg => campusGroupIds == null || !campusGroupIds.Any() || campusGroupIds.Contains(cgg.Group.Id))
-                .Select(cgg => new
-                {
-                    TeacherId = cgg.Teacher.Id,
-                    TeacherName = cgg.Teacher.FullName,
-                    GroupId = cgg.Group.Id,
-                    GroupName = cgg.Group.Name,
-                    FinalResult = cgg.c.StudentCourseMarks.Select(sm => sm.FinalResult)
-                })
-                .AsEnumerable()
-                .GroupBy(x => new { x.TeacherId, x.TeacherName, x.GroupId, x.GroupName })
-                .Select(g => new
-                {
-                    g.Key.TeacherId,
-                    g.Key.TeacherName,
-                    g.Key.GroupId,
-                    g.Key.GroupName,
-                    AveragePassed = g.Average(x => x.FinalResult.Count(r => r == StudentMarks.Passed)),
-                    AverageFailed = g.Average(x => x.FinalResult.Count(r => r == StudentMarks.Failed))
-                })
-                .OrderBy(x => x.TeacherName)
-                .ToList();
-
-
-            return Ok(query);
+            return Ok(await _reportService.GetReportAsync(semester, campusGroupIds, sortBySemester, sortByGroups));
         }
     }
 }

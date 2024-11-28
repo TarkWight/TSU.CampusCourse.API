@@ -1,12 +1,7 @@
-﻿using CampusCourse.Data;
-using CampusCourse.Data.DTOs;
-using CampusCourse.Data.Enums;
+﻿using CampusCourse.Data.DTOs;
 using CampusCourse.Domain.Models;
 using CampusCourse.Domain.Services.Interfaces;
-using CampusCourse.Middleware.Exception;
-using CampusCourse.Security;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace CampusCourse.Controllers
@@ -43,7 +38,7 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> GetCurrentUserRoles()
         {
-           
+
             return Ok(await _userService.GetUserRolesAsync());
         }
     }

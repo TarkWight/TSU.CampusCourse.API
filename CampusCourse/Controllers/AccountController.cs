@@ -1,14 +1,7 @@
-﻿using CampusCourse.Data;
-using CampusCourse.Data.DTOs;
+﻿using CampusCourse.Data.DTOs;
 using CampusCourse.Domain.Models;
-using CampusCourse.Domain.Models.AuthModels;
-using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Domain.Services.Interfaces;
-using CampusCourse.Middleware.Exception;
-using CampusCourse.Security;
-using CampusCourse.Security.Token;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace CampusCourse.Controllers
@@ -32,7 +25,7 @@ namespace CampusCourse.Controllers
         [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> Register([FromBody] UserRegisterDTO dto)
         {
-            return Ok( await _accountService.RegisterAsync(dto));
+            return Ok(await _accountService.RegisterAsync(dto));
         }
 
         [HttpPost("login")]

@@ -44,7 +44,7 @@ namespace CampusCourse.Domain.Services
             var isTeacher = await _dbContext.CampusCourseTeachers.AnyAsync(t => t.TeacherId == currentUserId);
             var isStudent = await _dbContext.CampusCourseStudents.AnyAsync(s => s.StudentId == currentUserId);
 
-           return new UserRolesDTO
+            return new UserRolesDTO
             {
                 IsAdmin = user.Role == UserRole.Admin,
                 IsTeacher = isTeacher,
