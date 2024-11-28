@@ -1,6 +1,10 @@
 ﻿using CampusCourse.Domain.Services.Interfaces;
 using CampusCourse.Data.DTOs;
 using Microsoft.AspNetCore.Mvc;
+using CampusCourse.Data.Repositories.Interfaces;
+using CampusCourse.Security;
+using CampusCourse.Domain.Models.BaseModel;
+using CampusCourse.Middleware.Exception;
 
 namespace CampusCourse.Controllers
 {
@@ -8,11 +12,13 @@ namespace CampusCourse.Controllers
     [Route("api/groups")]
     public class GroupController : ControllerBase
     {
-        private readonly IGroupService _groupService;
+        private readonly IGroupRepository _groupRepository;
+        private readonly UserContextHelper _userContextHelper;
 
-        public GroupController(IGroupService groupService)
+        public GroupController(IGroupRepository groupRepository, UserContextHelper userContextHelper)
         {
-            _groupService = groupService;
+            _groupRepository = groupRepository;
+            _userContextHelper = userContextHelper;
         }
 
         // GET /groups
@@ -23,7 +29,15 @@ namespace CampusCourse.Controllers
         [HttpGet]
         public async Task<ActionResult<List<GroupDTO>>> GetAllGroupsAsync()
         {
-            var groups = await _groupService.GetAllGroupsAsync();
+            _userContextHelper.GetCurrentUserId();
+            var groups = await _groupRepository.GetAllAsync();
+
+            groups.Select(group => new GroupDTO
+            {
+                Id = group.Id,
+                Name = group.Name
+            }).ToList();
+
             return Ok(groups);
         }
 
@@ -36,7 +50,19 @@ namespace CampusCourse.Controllers
         [HttpPost]
         public async Task<ActionResult<GroupDTO>> CreateGroupAsync([FromBody] CreateCampusGroupDTO dto)
         {
-            var group = await _groupService.CreateGroupAsync(dto);
+            _userContextHelper.GetCurrentUserId();
+            _userContextHelper.EnsureAdmin();
+
+            var group = new Group
+            {
+                Id = Guid.NewGuid(),
+                Name = dto.Name
+            };
+
+            await _groupRepository.AddAsync(group);
+            await _groupRepository.SaveChangesAsync();
+
+
             return Ok(group);
         }
 
@@ -53,8 +79,17 @@ namespace CampusCourse.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var updatedGroup = await _groupService.EditGroupAsync(id, dto);
-            return Ok(updatedGroup);
+            _userContextHelper.GetCurrentUserId();
+            _userContextHelper.EnsureAdmin();
+
+            var group = await _groupRepository.GetByIdAsync(id)
+                ?? throw new NotFoundException("Group not found.");
+
+            group.Name = dto.Name;
+
+            await _groupRepository.SaveChangesAsync();
+
+            return Ok(group);
         }
 
         // DELETE /groups/{id}
@@ -66,7 +101,15 @@ namespace CampusCourse.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteGroupAsync(Guid id)
         {
-            await _groupService.DeleteGroupAsync(id);
+            _userContextHelper.GetCurrentUserId();
+            _userContextHelper.EnsureAdmin();
+
+            var group = await _groupRepository.GetByIdAsync(id)
+                ?? throw new NotFoundException("Group not found.");
+
+            await _groupRepository.DeleteGroupWithDependenciesAsync(group);
+            await _groupRepository.SaveChangesAsync();
+
             return NoContent();
         }
 
@@ -79,7 +122,9 @@ namespace CampusCourse.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<List<GroupCourseDetailDTO>>> GetGroupCoursesAsync(Guid id)
         {
-            var courses = await _groupService.GetGroupCoursesAsync(id);
+            _userContextHelper.GetCurrentUserId();
+            var courses = await _groupRepository.GetGroupCoursesAsync(id);
+
             return Ok(courses);
         }
     }
