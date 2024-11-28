@@ -1,10 +1,11 @@
-﻿using CampusCourse.Domain.Services.Interfaces;
-using CampusCourse.Data.DTOs;
-using Microsoft.AspNetCore.Mvc;
+﻿using CampusCourse.Data.DTOs;
 using CampusCourse.Data.Repositories.Interfaces;
-using CampusCourse.Security;
+using CampusCourse.Domain.Models;
 using CampusCourse.Domain.Models.BaseModel;
 using CampusCourse.Middleware.Exception;
+using CampusCourse.Security;
+using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace CampusCourse.Controllers
 {
@@ -21,33 +22,34 @@ namespace CampusCourse.Controllers
             _userContextHelper = userContextHelper;
         }
 
-        // GET /groups
-        /// <summary>
-        /// Get list of all campus groups.
-        /// </summary>
-        /// <returns>List of groups.</returns>
+        // GET: api/groups
         [HttpGet]
+        [SwaggerOperation(Summary = "Get list of all campus groups",
+                          Description = "Retrieve all groups available in the campus.")]
+        [ProducesResponseType(typeof(List<GroupDTO>), 200)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<ActionResult<List<GroupDTO>>> GetAllGroupsAsync()
         {
             _userContextHelper.GetCurrentUserId();
             var groups = await _groupRepository.GetAllAsync();
 
-            groups.Select(group => new GroupDTO
+            var result = groups.Select(group => new GroupDTO
             {
                 Id = group.Id,
                 Name = group.Name
             }).ToList();
 
-            return Ok(groups);
+            return Ok(result);
         }
 
-        // POST /groups
-        /// <summary>
-        /// Create a new campus group.
-        /// </summary>
-        /// <param name="dto">Group creation data.</param>
-        /// <returns>Created group details.</returns>
+        // POST: api/groups
         [HttpPost]
+        [SwaggerOperation(Summary = "Create a new campus group",
+                          Description = "Create a new group in the campus with the provided details.")]
+        [ProducesResponseType(typeof(GroupDTO), 200)]
+        [ProducesResponseType(typeof(Response), 400)]
+        [ProducesResponseType(typeof(Response), 403)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<ActionResult<GroupDTO>> CreateGroupAsync([FromBody] CreateCampusGroupDTO dto)
         {
             _userContextHelper.GetCurrentUserId();
@@ -62,18 +64,18 @@ namespace CampusCourse.Controllers
             await _groupRepository.AddAsync(group);
             await _groupRepository.SaveChangesAsync();
 
-
-            return Ok(group);
+            return Ok(new GroupDTO { Id = group.Id, Name = group.Name });
         }
 
-        // PUT /groups/{id}
-        /// <summary>
-        /// Edit campus group name.
-        /// </summary>
-        /// <param name="id">Group ID.</param>
-        /// <param name="dto">Group editing data.</param>
-        /// <returns>Updated group details.</returns>
+        // PUT: api/groups/{id}
         [HttpPut("{id}")]
+        [SwaggerOperation(Summary = "Edit campus group name",
+                          Description = "Update the name of an existing campus group.")]
+        [ProducesResponseType(typeof(GroupDTO), 200)]
+        [ProducesResponseType(typeof(Response), 400)]
+        [ProducesResponseType(typeof(Response), 403)]
+        [ProducesResponseType(typeof(Response), 404)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<ActionResult<GroupDTO>> EditGroupAsync(Guid id, [FromBody] EditCampusGroupDTO dto)
         {
             if (!ModelState.IsValid)
@@ -86,19 +88,19 @@ namespace CampusCourse.Controllers
                 ?? throw new NotFoundException("Group not found.");
 
             group.Name = dto.Name;
-
             await _groupRepository.SaveChangesAsync();
 
-            return Ok(group);
+            return Ok(new GroupDTO { Id = group.Id, Name = group.Name });
         }
 
-        // DELETE /groups/{id}
-        /// <summary>
-        /// Delete campus group by ID.
-        /// </summary>
-        /// <param name="id">Group ID.</param>
-        /// <returns>No content.</returns>
+        // DELETE: api/groups/{id}
         [HttpDelete("{id}")]
+        [SwaggerOperation(Summary = "Delete campus group",
+                          Description = "Remove a campus group and its associated dependencies.")]
+        [ProducesResponseType(204)]
+        [ProducesResponseType(typeof(Response), 403)]
+        [ProducesResponseType(typeof(Response), 404)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<IActionResult> DeleteGroupAsync(Guid id)
         {
             _userContextHelper.GetCurrentUserId();
@@ -113,13 +115,12 @@ namespace CampusCourse.Controllers
             return NoContent();
         }
 
-        // GET /groups/{id}
-        /// <summary>
-        /// Get list of courses in the campus group.
-        /// </summary>
-        /// <param name="id">Group ID.</param>
-        /// <returns>List of group courses.</returns>
-        [HttpGet("{id}")]
+        // GET: api/groups/{id}/courses
+        [HttpGet("{id}/courses")]
+        [SwaggerOperation(Summary = "Get courses in a campus group",
+                          Description = "Retrieve all courses associated with a specific campus group.")]
+        [ProducesResponseType(typeof(List<GroupCourseDetailDTO>), 200)]
+        [ProducesResponseType(typeof(Response), 500)]
         public async Task<ActionResult<List<GroupCourseDetailDTO>>> GetGroupCoursesAsync(Guid id)
         {
             _userContextHelper.GetCurrentUserId();
