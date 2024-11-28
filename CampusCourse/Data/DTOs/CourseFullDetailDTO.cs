@@ -1,7 +1,4 @@
-﻿using CampusCourse.Data.Enums;
-using System.Diagnostics.Contracts;
-
-namespace CampusCourse.Data.DTOs
+﻿namespace CampusCourse.Data.DTOs
 {
     public class CourseFullDetailDTO : CourseDetailDTO
     {

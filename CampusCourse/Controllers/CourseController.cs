@@ -1,9 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using CampusCourse.Data.DTOs;
-using Microsoft.AspNetCore.Cors.Infrastructure;
-using Swashbuckle.AspNetCore.Annotations;
+﻿using CampusCourse.Data.DTOs;
 using CampusCourse.Domain.Services.Interfaces;
-using CampusCourse.Data.Enums;
+using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace CampusCourse.Controllers
 {

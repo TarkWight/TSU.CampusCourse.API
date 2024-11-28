@@ -14,7 +14,7 @@ namespace CampusCourse.Data.DTOs
         [Range(1, 200)]
         public int MaximumStudentsCount { get; set; }
 
-         public Semesters Semester { get; set; }
+        public Semesters Semester { get; set; }
 
         [MinLength(1)]
         public string Requirements { get; set; }

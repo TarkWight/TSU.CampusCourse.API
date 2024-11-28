@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace CampusCourse.Domain.Models.AddedModels
+﻿namespace CampusCourse.Domain.Models.AddedModels
 {
     public class AddTeacherToCourseModel
     {

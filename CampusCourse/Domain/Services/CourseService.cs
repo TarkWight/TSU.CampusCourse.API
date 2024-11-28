@@ -269,7 +269,7 @@ namespace CampusCourse.Domain.Services
                 {
                     Id = Guid.NewGuid(),
                     CampusCourseId = courseId,
-                    StudentId = currentUserId, 
+                    StudentId = currentUserId,
                     Status = StudentStatuses.InQueue,
                     MidtermResult = StudentMarks.NotDefined,
                     FinalResult = StudentMarks.NotDefined
@@ -425,7 +425,7 @@ namespace CampusCourse.Domain.Services
             var currentUserId = _userContextHelper.GetCurrentUserId();
 
             var course = await _dbContext.CampusCourses
-                .Include(c => c.CampusCourseStudents) 
+                .Include(c => c.CampusCourseStudents)
                 .Include(c => c.CampusCourseTeachers)
                 .Include(c => c.StudentCourseMarks)
                 .Include(c => c.CampusCourseNotifications)

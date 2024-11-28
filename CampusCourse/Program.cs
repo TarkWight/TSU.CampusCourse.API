@@ -1,18 +1,15 @@
 using CampusCourse.Data;
-using CampusCourse.Middleware;
-using CampusCourse.Security.Token;
-using CampusCourse.Services;
-using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Data.Enums;
 using CampusCourse.Domain.Services;
+using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Middleware;
 using CampusCourse.Security;
-
-using Microsoft.OpenApi.Models;
-using Swashbuckle.AspNetCore.SwaggerGen;
+using CampusCourse.Security.Token;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using CampusCourse.Data.Enums;
 using Microsoft.OpenApi.Any;
+using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,7 +17,6 @@ var builder = WebApplication.CreateBuilder(args);
 //#### Add services to the container.
 builder.Services.AddScoped<ICourseService, CourseService>();
 
-builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IReportService, ReportService>();
 

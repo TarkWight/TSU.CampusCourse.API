@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace CampusCourse.Data.DTOs
+﻿namespace CampusCourse.Data.DTOs
 {
     public class NotificationDTO
     {

@@ -1,5 +1,4 @@
 ﻿using CampusCourse.Data.Enums;
-using System.ComponentModel.DataAnnotations;
 
 namespace CampusCourse.Domain.Models.EditModels
 {
