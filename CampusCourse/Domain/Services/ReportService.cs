@@ -2,6 +2,7 @@
 using CampusCourse.Data.DTOs.Report;
 using CampusCourse.Data.Enums;
 using CampusCourse.Domain.Services.Interfaces;
+using CampusCourse.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusCourse.Domain.Services
@@ -9,10 +10,12 @@ namespace CampusCourse.Domain.Services
     public class ReportService : IReportService
     {
         private readonly ApplicationDbContext _dbContext;
+        private readonly UserContextHelper _userContextHelper;
 
-        public ReportService(ApplicationDbContext dbContext)
+        public ReportService(ApplicationDbContext dbContext, UserContextHelper userContextHelper)
         {
             _dbContext = dbContext;
+            _userContextHelper = userContextHelper;
         }
 
         public async Task<List<TeacherReportDTO>> GetReportAsync(Semesters? semester = null, List<Guid>? campusGroupIds = null, bool sortBySemester = false, bool sortByGroups = false)
