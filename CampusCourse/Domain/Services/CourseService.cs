@@ -80,13 +80,18 @@ namespace CampusCourse.Domain.Services
         public async Task SignUpForCourseAsync(Guid id)
         {
             var currentUserId = _userContextHelper.GetCurrentUserId();
-            var course = await GetCourseWithRelationsAsync(id);
+            var course = await _dbContext.CampusCourses
+                 .Include(c => c.CampusCourseTeachers)
+                 .Include(c => c.CampusCourseStudents)
+                 .Include(c => c.StudentCourseMarks)
+                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (course.Status != CourseStatuses.OpenForAssigning)
                 throw new BadRequestException("The course is closed for new applications.");
 
-            if (course.CampusCourseStudents.Any(cs => cs.StudentId == currentUserId))
+            if (course.CampusCourseStudents.Any(cs => cs.StudentId == currentUserId) == true)
                 throw new BadRequestException("You are already signed up for this course.");
+
 
             if (course.CampusCourseTeachers.Any(ct => ct.TeacherId == currentUserId))
                 throw new BadRequestException("You cannot sign up for a course you are teaching.");
@@ -123,7 +128,14 @@ namespace CampusCourse.Domain.Services
         public async Task<CourseFullDetailDTO> EditCourseStatusAsync(Guid id, EditCourseStatusDTO dto)
         {
             await EnsureUserIsNotStudentAsync(id);
-            var course = await GetCourseWithRelationsAsync(id, includeNotifications: true);
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.CampusCourseTeachers)
+                    .ThenInclude(ct => ct.Teacher)
+                .Include(c => c.StudentCourseMarks)
+                    .ThenInclude(sc => sc.Student)
+                .Include(c => c.CampusCourseNotifications)
+                    .ThenInclude(ccn => ccn.Notification)
+                .FirstOrDefaultAsync(c => c.Id == id);
 
             course.Status = dto.Status;
 
@@ -136,7 +148,9 @@ namespace CampusCourse.Domain.Services
         public async Task<CourseFullDetailDTO> EditStudentStatusAsync(Guid id, Guid studentId, EditCourseStudentStatusDTO dto)
         {
             await EnsureUserIsNotStudentAsync(id);
-            var course = await GetCourseWithRelationsAsync(id);
+            var course = await _dbContext.CampusCourses
+               .Include(c => c.StudentCourseMarks)
+               .FirstOrDefaultAsync(c => c.Id == id);
 
             var studentMark = course.StudentCourseMarks.FirstOrDefault(scm => scm.StudentId == studentId);
             if (studentMark == null)
@@ -157,7 +171,14 @@ namespace CampusCourse.Domain.Services
         public async Task<CourseFullDetailDTO> CreateNotificationAsync(Guid id, NotificationDTO dto)
         {
             await EnsureUserIsNotStudentAsync(id);
-            var course = await GetCourseWithRelationsAsync(id, includeNotifications: true);
+            var course = await _dbContext.CampusCourses
+                 .Include(c => c.CampusCourseTeachers)
+                     .ThenInclude(ct => ct.Teacher)
+                 .Include(c => c.StudentCourseMarks)
+                     .ThenInclude(sc => sc.Student)
+                 .Include(c => c.CampusCourseNotifications)
+                     .ThenInclude(ccn => ccn.Notification)
+                 .FirstOrDefaultAsync(c => c.Id == id);
 
             var notification = new Notifications
             {
@@ -328,7 +349,18 @@ namespace CampusCourse.Domain.Services
         public async Task<CourseFullDetailDTO> EditCampusCourseAsync(Guid id, EditCampusCourseDTO dto)
         {
             _userContextHelper.IsCurrentUserAdmin();
-            var course = await GetCourseWithRelationsAsync(id, includeNotifications: true);
+            var course = await _dbContext.CampusCourses
+               .Include(c => c.CampusCourseTeachers)
+                   .ThenInclude(ct => ct.Teacher)
+               .Include(c => c.StudentCourseMarks)
+                   .ThenInclude(sc => sc.Student)
+               .Include(c => c.CampusCourseNotifications)
+                   .ThenInclude(ccn => ccn.Notification)
+               .FirstOrDefaultAsync(c => c.Id == id);
+
+            var teacherExists = await _dbContext.Users.AnyAsync(u => u.Id == dto.MainTeacherId);
+            if (!teacherExists)
+                throw new NotFoundException("User not found.");
 
             course.Name = dto.Name;
             course.StartYear = dto.StartYear;
@@ -465,27 +497,6 @@ namespace CampusCourse.Domain.Services
             return teachingCourses;
         }
 
-     
-
-
-        private async Task<CampusCourses> GetCourseWithRelationsAsync(Guid id, bool includeNotifications = false)
-        {
-            var query = _dbContext.CampusCourses
-                .Include(c => c.CampusCourseTeachers)
-                .Include(c => c.StudentCourseMarks);
-
-            if (includeNotifications)
-            {
-                query = (Microsoft.EntityFrameworkCore.Query.IIncludableQueryable<CampusCourses, List<StudentCourseMarks>>)query.Include(c => c.CampusCourseNotifications)
-                             .ThenInclude(ccn => ccn.Notification);
-            }
-
-            var course = await query.FirstOrDefaultAsync(c => c.Id == id);
-            if (course == null)
-                throw new NotFoundException("Course not found.");
-
-            return course;
-        }
 
         private async Task EnsureUserIsNotStudentAsync(Guid courseId)
         {

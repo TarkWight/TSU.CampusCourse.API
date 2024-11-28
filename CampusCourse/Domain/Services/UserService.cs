@@ -22,8 +22,6 @@ namespace CampusCourse.Domain.Services
 
         public async Task<List<UserDTO>> GetAllUsersAsync()
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
-
             return await _dbContext.Users
                 .Select(user => new UserDTO
                 {
