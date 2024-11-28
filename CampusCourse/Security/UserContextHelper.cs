@@ -36,12 +36,14 @@ namespace CampusCourse.Security
             return new TokenDTO { Token = token };
         }
 
-        public void EnsureAdmin()
+        public bool IsCurrentUserAdmin()
         {
             var roleClaim = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Role);
 
             if (roleClaim == null || roleClaim.Value != "Admin")
                 throw new ForbiddenException("Access denied. Admin privileges required.");
+
+            return true;
         }
     }
 }

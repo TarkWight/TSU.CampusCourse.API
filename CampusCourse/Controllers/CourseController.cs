@@ -113,7 +113,7 @@ namespace CampusCourse.Controllers
         }
 
 
-        [HttpPost("/groups/{groupId}")]
+        [HttpPost("/groups/{id}")]
         [SwaggerOperation(Summary = "Create a campus course for a group",
                           Description = "Creates a new campus course and associates it with the specified group.")]
         [ProducesResponseType(typeof(List<GroupCourseDetailDTO>), 200)]

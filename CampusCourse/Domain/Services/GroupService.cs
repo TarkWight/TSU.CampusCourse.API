@@ -29,7 +29,7 @@ namespace CampusCourse.Domain.Services
         public async Task<GroupDTO> CreateGroupAsync(CreateCampusGroupDTO dto)
         {
             _userContextHelper.GetCurrentUserId();
-            _userContextHelper.EnsureAdmin();
+            _userContextHelper.IsCurrentUserAdmin();
 
             var group = new Group { Id = Guid.NewGuid(), Name = dto.Name };
             await _dbContext.Groups.AddAsync(group);
@@ -42,7 +42,7 @@ namespace CampusCourse.Domain.Services
         public async Task<GroupDTO> EditGroupAsync(Guid id, EditCampusGroupDTO dto)
         {
             _userContextHelper.GetCurrentUserId();
-            _userContextHelper.EnsureAdmin();
+            _userContextHelper.IsCurrentUserAdmin();
 
             var group = await _dbContext.Groups.FindAsync(id) ?? throw new NotFoundException("Group not found.");
 
@@ -54,7 +54,7 @@ namespace CampusCourse.Domain.Services
         public async Task DeleteGroupAsync(Guid id)
         {
             _userContextHelper.GetCurrentUserId();
-            _userContextHelper.EnsureAdmin();
+            _userContextHelper.IsCurrentUserAdmin();
 
             var group = await _dbContext.Groups.FindAsync(id) ?? throw new NotFoundException("Group not found.");
 
@@ -97,8 +97,7 @@ namespace CampusCourse.Domain.Services
 
         public async Task<List<GroupCourseDetailDTO>> GetGroupCoursesAsync(Guid id)
         {
-            _userContextHelper.GetCurrentUserId();
-
+            
             return await _dbContext.GroupCourses
                 .Where(gc => gc.GroupId == id)
                 .Include(gc => gc.CampusCourse)

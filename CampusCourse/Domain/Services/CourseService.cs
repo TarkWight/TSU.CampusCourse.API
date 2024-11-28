@@ -25,8 +25,6 @@ namespace CampusCourse.Domain.Services
 
         public async Task<CourseFullDetailDTO> GetCourseDetailsAsync(Guid id)
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
-
             var course = await _dbContext.CampusCourses
                 .Include(c => c.CampusCourseTeachers)
                     .ThenInclude(t => t.Teacher)
@@ -124,6 +122,7 @@ namespace CampusCourse.Domain.Services
 
         public async Task<CourseFullDetailDTO> EditCourseStatusAsync(Guid id, EditCourseStatusDTO dto)
         {
+            await EnsureUserIsNotStudentAsync(id);
             var course = await GetCourseWithRelationsAsync(id, includeNotifications: true);
 
             course.Status = dto.Status;
@@ -136,6 +135,7 @@ namespace CampusCourse.Domain.Services
 
         public async Task<CourseFullDetailDTO> EditStudentStatusAsync(Guid id, Guid studentId, EditCourseStudentStatusDTO dto)
         {
+            await EnsureUserIsNotStudentAsync(id);
             var course = await GetCourseWithRelationsAsync(id);
 
             var studentMark = course.StudentCourseMarks.FirstOrDefault(scm => scm.StudentId == studentId);
@@ -156,6 +156,7 @@ namespace CampusCourse.Domain.Services
 
         public async Task<CourseFullDetailDTO> CreateNotificationAsync(Guid id, NotificationDTO dto)
         {
+            await EnsureUserIsNotStudentAsync(id);
             var course = await GetCourseWithRelationsAsync(id, includeNotifications: true);
 
             var notification = new Notifications
@@ -177,12 +178,9 @@ namespace CampusCourse.Domain.Services
             return await GetCourseDetailsAsync(id);
         }
 
-
-
         public async Task<CourseDetailDTO> EditStudentMarkAsync(Guid id, Guid studentId, EditCourseStudentMarkDTO dto)
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
-
+            await EnsureUserIsNotStudentAsync(id);
             var course = await _dbContext.CampusCourses
                 .Include(c => c.StudentCourseMarks)
                     .ThenInclude(sc => sc.Student)
@@ -238,7 +236,7 @@ namespace CampusCourse.Domain.Services
 
         public async Task<List<GroupCourseDetailDTO>> CreateCourseForGroupAsync(Guid groupId, CreateCampusCourseDTO dto)
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
+            _userContextHelper.IsCurrentUserAdmin();
 
             var group = await _dbContext.Groups
                 .FirstOrDefaultAsync(g => g.Id == groupId);
@@ -304,7 +302,7 @@ namespace CampusCourse.Domain.Services
 
         public async Task<CourseFullDetailDTO> EditRequirementsAndAnnotationsAsync(Guid id, EditCampusCourseRequirementsAndAnnotationsDTO dto)
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
+            await EnsureUserIsNotStudentAsync(id);
 
             var course = await _dbContext.CampusCourses
                 .Include(c => c.CampusCourseTeachers)
@@ -329,6 +327,7 @@ namespace CampusCourse.Domain.Services
 
         public async Task<CourseFullDetailDTO> EditCampusCourseAsync(Guid id, EditCampusCourseDTO dto)
         {
+            _userContextHelper.IsCurrentUserAdmin();
             var course = await GetCourseWithRelationsAsync(id, includeNotifications: true);
 
             course.Name = dto.Name;
@@ -347,7 +346,7 @@ namespace CampusCourse.Domain.Services
 
         public async Task DeleteCampusCourseAsync(Guid id)
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
+            _userContextHelper.IsCurrentUserAdmin();
 
             var course = await _dbContext.CampusCourses
                 .Include(c => c.CampusCourseStudents)
@@ -408,7 +407,7 @@ namespace CampusCourse.Domain.Services
 
         public async Task<CourseFullDetailDTO> AddTeacherToCourseAsync(Guid id, AddTeacherToCourseDTO dto)
         {
-            var currentUserId = _userContextHelper.GetCurrentUserId();
+            await EnsureUserIsMainTeacherOrAdminAsync(id);
 
             var course = await _dbContext.CampusCourses
                 .Include(c => c.CampusCourseTeachers)
@@ -487,5 +486,41 @@ namespace CampusCourse.Domain.Services
 
             return course;
         }
+
+        private async Task EnsureUserIsNotStudentAsync(Guid courseId)
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+            var course = await _dbContext.CampusCourses
+                .Include(c => c.StudentCourseMarks)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            var isStudent = course.StudentCourseMarks.Any(s => s.StudentId == currentUserId);
+            var isAdmin = _userContextHelper.IsCurrentUserAdmin();
+
+            if (isStudent && !isAdmin)
+                throw new ForbiddenException("Access denied.");
+        }
+
+        private async Task EnsureUserIsMainTeacherOrAdminAsync(Guid courseId)
+        {
+            var currentUserId = _userContextHelper.GetCurrentUserId();
+
+            var course = await _dbContext.CampusCourses
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null)
+                throw new NotFoundException("Course not found.");
+
+            var isMainTeacher = course.MainTeacherId == currentUserId;
+            var isAdmin = _userContextHelper.IsCurrentUserAdmin();
+
+            if (!isMainTeacher && !isAdmin)
+                throw new ForbiddenException("Access denied. Only the main teacher or admins can perform this action.");
+        }
+
+
     }
 }
